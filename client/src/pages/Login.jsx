@@ -213,7 +213,7 @@ function Login() {
             <div className="mt-5 rounded-xl border border-[var(--tv-border)] bg-[var(--tv-surface-soft)] p-4">
               <p className="text-sm font-semibold text-slate-800">Reset your password</p>
               <p className="mt-1 text-xs leading-5 text-slate-600">
-                Enter your account email. If email is configured, we’ll send a 6-digit OTP; otherwise the OTP may be shown here (dev).
+                Enter your account email. If email is configured, we’ll send a 4-digit OTP; otherwise the OTP may be shown here (dev).
               </p>
               <button
                 type="button"

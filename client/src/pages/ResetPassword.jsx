@@ -108,10 +108,11 @@ function ResetPassword() {
               type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
+              maxLength={4}
               value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              className="w-full rounded-xl border border-[var(--tv-border)] bg-[var(--tv-surface,#ffffff)] px-4 py-3 text-sm text-slate-900 outline-none focus:border-indigo-500/70 focus:ring-4 focus:ring-indigo-500/15"
-              placeholder="6-digit code"
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 4))}
+              className="w-full rounded-xl border border-[var(--tv-border)] bg-[var(--tv-surface,#ffffff)] px-4 py-3 text-sm tracking-[0.3em] text-slate-900 outline-none focus:border-indigo-500/70 focus:ring-4 focus:ring-indigo-500/15"
+              placeholder="4-digit code"
             />
           </div>
           <div>
