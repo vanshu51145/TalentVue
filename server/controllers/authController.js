@@ -5,7 +5,7 @@ const User = require("../models/User");
 const { sendPasswordResetEmail } = require("../utils/mailer");
 
 const createResetOtp = () => {
-  const otp = String(crypto.randomInt(100000, 1000000));
+  const otp = String(crypto.randomInt(1000, 10000));
   const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
   return { otp, otpHash };
 };
@@ -138,7 +138,7 @@ const forgotPassword = async (req, res) => {
   try {
     const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const genericMsg =
-      "If an account exists for this email, you’ll receive a 6-digit OTP (check inbox/spam). If email is not configured, the OTP may be shown on screen in development.";
+      "If an account exists for this email, you’ll receive a 4-digit OTP (check inbox/spam). If email is not configured, the OTP may be shown on screen in development.";
 
     if (!email) {
       return res.status(400).json({ message: "Please enter your email address." });
@@ -158,7 +158,7 @@ const forgotPassword = async (req, res) => {
     try {
       const result = await sendPasswordResetEmail({
         to: user.email,
-        resetLink: `Your TalentVue password reset OTP is: ${otp} (valid for 10 minutes).`,
+        otp,
       });
       emailSent = Boolean(result && result.sent);
     } catch (mailErr) {
@@ -190,14 +190,24 @@ const resetPassword = async (req, res) => {
     }
 
     const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
-    const user = await User.findOne({
-      email,
-      resetOtpHash: otpHash,
-      resetOtpExpires: { $gt: new Date() },
-    });
+    const user = await User.findOne({ email });
 
-    if (!user) {
-      return res.status(400).json({ message: "Invalid or expired OTP." });
+    if (!user || !user.resetOtpHash || !user.resetOtpExpires) {
+      return res.status(400).json({
+        message: "No active OTP found. Please request a new OTP.",
+      });
+    }
+
+    if (new Date(user.resetOtpExpires).getTime() <= Date.now()) {
+      return res.status(400).json({
+        message: "OTP expired. Please request a new OTP.",
+      });
+    }
+
+    if (user.resetOtpHash !== otpHash) {
+      return res.status(400).json({
+        message: "Incorrect OTP. Please check the code and try again.",
+      });
     }
 
     user.password = await bcrypt.hash(password, 10);
