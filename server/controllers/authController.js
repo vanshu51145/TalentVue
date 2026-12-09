@@ -2,13 +2,7 @@ const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
-const { sendPasswordResetEmail } = require("../utils/mailer");
-
-const createResetOtp = () => {
-  const otp = String(crypto.randomInt(1000, 10000));
-  const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
-  return { otp, otpHash };
-};
+const { sendResetPasswordEmail } = require("../utils/emailService");
 
 // Register User
 const registerUser = async (req, res) => {
@@ -138,7 +132,7 @@ const forgotPassword = async (req, res) => {
   try {
     const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const genericMsg =
-      "If an account exists for this email, you’ll receive a 4-digit OTP (check inbox/spam). If email is not configured, the OTP may be shown on screen in development.";
+      "If an account exists for this email, a password reset link has been sent.";
 
     if (!email) {
       return res.status(400).json({ message: "Please enter your email address." });
@@ -149,26 +143,34 @@ const forgotPassword = async (req, res) => {
       return res.status(200).json({ message: genericMsg });
     }
 
-    const { otp, otpHash } = createResetOtp();
-    user.resetOtpHash = otpHash;
-    user.resetOtpExpires = new Date(Date.now() + 10 * 60 * 1000);
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    const resetTokenHash = await bcrypt.hash(resetToken, 10);
+
+    user.passwordResetToken = resetTokenHash;
+    user.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000);
     await user.save();
 
-    let emailSent = false;
-    try {
-      const result = await sendPasswordResetEmail({
-        to: user.email,
-        otp,
-      });
-      emailSent = Boolean(result && result.sent);
-    } catch (mailErr) {
-      console.error("RESET OTP EMAIL SEND FAILED:", mailErr);
-    }
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const resetUrl = `${frontendUrl}/reset-password?token=${resetToken}&email=${encodeURIComponent(
+      email
+    )}`;
 
-    return res.status(200).json({
-      message: emailSent ? "OTP sent to your email." : genericMsg,
-      devOtp: emailSent ? undefined : otp,
+    sendResetPasswordEmail({ email, resetUrl }).catch((emailError) => {
+      console.error("EMAIL SEND ERROR:", {
+        code: emailError && emailError.code,
+        command: emailError && emailError.command,
+        response: emailError && emailError.response,
+        message: emailError && emailError.message,
+      });
+
+      user.passwordResetToken = undefined;
+      user.passwordResetExpires = undefined;
+      user.save().catch((saveError) => {
+        console.error("RESET TOKEN CLEAR ERROR:", saveError.message);
+      });
     });
+
+    return res.status(200).json({ message: genericMsg });
   } catch (error) {
     console.error("FORGOT PASSWORD ERROR:", error);
     return res.status(500).json({ message: "Server error" });
@@ -178,44 +180,54 @@ const forgotPassword = async (req, res) => {
 const resetPassword = async (req, res) => {
   try {
     const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
-    const otp = typeof req.body.otp === "string" ? req.body.otp.trim() : "";
-    const password = typeof req.body.password === "string" ? req.body.password : "";
+    const token = typeof req.body.token === "string" ? req.body.token : "";
+    const newPassword = typeof req.body.newPassword === "string" ? req.body.newPassword : "";
 
-    if (!email || !otp || !password) {
-      return res.status(400).json({ message: "Email, OTP and new password are required." });
+    if (!email || !token || !newPassword) {
+      return res.status(400).json({
+        message: "Email, reset token, and new password are required.",
+      });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({ message: "Password must be at least 6 characters." });
+    if (newPassword.length < 6) {
+      return res.status(400).json({
+        message: "Password must be at least 6 characters long.",
+      });
     }
 
-    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
     const user = await User.findOne({ email });
 
-    if (!user || !user.resetOtpHash || !user.resetOtpExpires) {
+    if (!user || !user.passwordResetToken || !user.passwordResetExpires) {
       return res.status(400).json({
-        message: "No active OTP found. Please request a new OTP.",
+        message: "Invalid or expired reset link. Please request a new one.",
       });
     }
 
-    if (new Date(user.resetOtpExpires).getTime() <= Date.now()) {
+    if (new Date(user.passwordResetExpires).getTime() <= Date.now()) {
+      user.passwordResetToken = undefined;
+      user.passwordResetExpires = undefined;
+      await user.save();
       return res.status(400).json({
-        message: "OTP expired. Please request a new OTP.",
+        message: "Reset link has expired. Please request a new one.",
       });
     }
 
-    if (user.resetOtpHash !== otpHash) {
+    const isTokenValid = await bcrypt.compare(token, user.passwordResetToken);
+    if (!isTokenValid) {
       return res.status(400).json({
-        message: "Incorrect OTP. Please check the code and try again.",
+        message: "Invalid or expired reset link. Please request a new one.",
       });
     }
 
-    user.password = await bcrypt.hash(password, 10);
-    user.resetOtpHash = null;
-    user.resetOtpExpires = null;
+    user.password = await bcrypt.hash(newPassword, 10);
+    user.passwordResetToken = undefined;
+    user.passwordResetExpires = undefined;
+    user.passwordChangedAt = new Date();
     await user.save();
 
-    return res.status(200).json({ message: "Password updated. You can now login." });
+    return res.status(200).json({
+      message: "Password reset successfully. You can now log in with your new password.",
+    });
   } catch (error) {
     console.error("RESET PASSWORD ERROR:", error);
     return res.status(500).json({ message: "Server error" });
