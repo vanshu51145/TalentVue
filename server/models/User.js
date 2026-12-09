@@ -21,16 +21,14 @@ const userSchema = new mongoose.Schema(
       required: true,
     },
 
-    passwordResetToken: {
+    resetOtpHash: {
       type: String,
+      default: null,
     },
 
-    passwordResetExpires: {
+    resetOtpExpires: {
       type: Date,
-    },
-
-    passwordChangedAt: {
-      type: Date,
+      default: null,
     },
   },
   {

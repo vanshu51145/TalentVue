@@ -8,9 +8,6 @@ const { requestJson } = require("../services/aiService");
 const {
   extractResumeText,
 } = require("../utils/resumeText");
-const {
-  createNotification,
-} = require("../services/notificationService");
 
 const getUploadsDir = () =>
   path.join(__dirname, "..", "uploads");
@@ -120,19 +117,6 @@ const uploadResume = async (req, res) => {
       filePath: req.file.path,
       fileType: req.file.mimetype,
       fileSize: req.file.size,
-    });
-
-    await createNotification({
-      userId: req.user.id,
-      type: "resume_uploaded",
-      title: "Resume uploaded",
-      message: `Your resume "${resume.fileName}" was uploaded successfully.`,
-      link: "/dashboard/resume",
-      metadata: {
-        resumeId: resume._id.toString(),
-        fileName: resume.fileName,
-      },
-      dedupeKey: `resume:${resume._id}`,
     });
 
     res.status(201).json({
@@ -300,6 +284,66 @@ const normalizeAnalysis = (raw) => {
   };
 };
 
+const buildResumeParseWarnings = (resumeText) => {
+  const text = String(resumeText || "");
+  const warnings = [];
+  const lower = text.toLowerCase();
+  if (text.length < 900) {
+    warnings.push(
+      "Very little text was extracted. If your PDF is image-based or has heavy graphics, ATS may not read it well. Prefer a text-based PDF/DOCX."
+    );
+  }
+  if (!/(experience|work history|employment)/i.test(text)) {
+    warnings.push(
+      "No clear ‘Experience’/‘Work History’ section heading detected in extracted text. Use standard headings so ATS can parse sections."
+    );
+  }
+  if (!/(education|academic)/i.test(text)) {
+    warnings.push(
+      "No clear ‘Education’ section heading detected. Add a standard Education section."
+    );
+  }
+  if (!/(skills|technical skills|competenc)/i.test(text)) {
+    warnings.push(
+      "No clear ‘Skills’ section heading detected. Add a dedicated Skills section with comma-separated keywords."
+    );
+  }
+  if (!/(projects?|portfolio)/i.test(text) && /(project)/i.test(text) === false) {
+    warnings.push(
+      "No ‘Projects’ section heading detected. If you have projects, list them under a clear Projects heading."
+    );
+  }
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const longLines = lines.filter((l) => l.length > 220).length;
+  if (longLines >= 3) {
+    warnings.push(
+      "Several very long lines were found. Short bullets are easier for both humans and many parsers."
+    );
+  }
+  if (/\|.*\|/.test(text) || /\t{2,}/.test(text)) {
+    warnings.push(
+      "Table-like or multi-column formatting hints detected (pipes/tabs). Simple single-column layout is safer for ATS."
+    );
+  }
+  if (/[★●■◆▶►]/.test(text)) {
+    warnings.push(
+      "Some decorative symbols detected. Prefer plain hyphens (-) or simple bullets for better parsing."
+    );
+  }
+  const digitCount = (text.match(/\d/g) || []).length;
+  if (digitCount < 8) {
+    warnings.push(
+      "Few numbers detected. Add measurable impact (percentages, counts, time saved) in experience/projects where true."
+    );
+  }
+  if (lower.includes("linkedin.com") === false && lower.includes("github.com") === false) {
+    warnings.push(
+      "No LinkedIn/GitHub links detected in text. Adding relevant links (if you have them) can help reviewers; keep URLs plain text."
+    );
+  }
+  return warnings.slice(0, 8);
+};
+
 // User-facing AI review: reads the authenticated user's
 // uploaded resume and stores real model output
 const analyzeResumeWithAI = async (
@@ -341,6 +385,8 @@ const analyzeResumeWithAI = async (
     const analysis = normalizeAnalysis(
       rawAnalysis
     );
+    const parseWarnings = buildResumeParseWarnings(resumeText);
+    analysis.parseWarnings = parseWarnings;
 
     const savedAnalysis =
       await ResumeAnalysis.create({

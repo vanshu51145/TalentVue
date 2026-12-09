@@ -5,6 +5,37 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TalentVue AI</title>
+    <script>
+      (function () {
+        try {
+          var mode =
+            localStorage.getItem("talentVueThemeMode") ||
+            "system";
+          var system = window.matchMedia(
+            "(prefers-color-scheme: dark)"
+          ).matches
+            ? "dark"
+            : "light";
+          var theme = mode === "system" ? system : mode;
+
+          document.documentElement.dataset.theme =
+            theme === "dark" ? "dark" : "light";
+          document.documentElement.dataset.eye =
+            localStorage.getItem(
+              "talentVueEyeProtection"
+            ) === "on"
+              ? "on"
+              : "off";
+          document.documentElement.style.colorScheme =
+            theme;
+        } catch (error) {
+          document.documentElement.dataset.theme =
+            "light";
+          document.documentElement.dataset.eye =
+            "off";
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

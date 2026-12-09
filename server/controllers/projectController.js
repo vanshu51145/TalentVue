@@ -1,9 +1,6 @@
 const mongoose = require("mongoose");
 
 const Project = require("../models/Project");
-const {
-  createNotification,
-} = require("../services/notificationService");
 
 const isInvalidId = (value) =>
   !mongoose.isValidObjectId(value);
@@ -151,19 +148,6 @@ const createProject = async (
         userId: req.user.id,
       });
 
-    await createNotification({
-      userId: req.user.id,
-      type: "project_created",
-      title: "Project added",
-      message: `Project "${project.title}" was added successfully.`,
-      link: "/dashboard/projects",
-      metadata: {
-        projectId: project._id.toString(),
-        title: project.title,
-      },
-      dedupeKey: `project:${project._id}:created`,
-    });
-
     res.status(201).json({
       message: "Project saved successfully",
       project,
@@ -248,19 +232,6 @@ const updateProject = async (
     Object.assign(project, fields);
 
     await project.save();
-
-    await createNotification({
-      userId: req.user.id,
-      type: "project_updated",
-      title: "Project updated",
-      message: `Project "${project.title}" was updated successfully.`,
-      link: "/dashboard/projects",
-      metadata: {
-        projectId: project._id.toString(),
-        title: project.title,
-      },
-      dedupeWindowMs: 5000,
-    });
 
     res.status(200).json({
       message: "Project updated successfully",

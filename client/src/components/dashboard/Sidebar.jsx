@@ -1,3 +1,16 @@
+import {
+  CalendarDays,
+  ChartNoAxesCombined,
+  FileText,
+  FolderKanban,
+  LayoutDashboard,
+  LogOut,
+  PlayCircle,
+  Settings as SettingsIcon,
+  Video,
+  X,
+} from "lucide-react";
+
 function Sidebar({
   sidebarOpen,
   setSidebarOpen,
@@ -7,27 +20,12 @@ function Sidebar({
   handleLogout,
 }) {
   const menuItems = [
-    {
-      name: "Overview",
-      label: "Dashboard",
-      symbol: "⌂",
-    },
-    {
-      name: "Resume",
-      symbol: "CV",
-    },
-    {
-      name: "Projects",
-      symbol: "P",
-    },
-    {
-      name: "Interviews",
-      symbol: "I",
-    },
-    {
-      name: "Reports",
-      symbol: "R",
-    },
+    { name: "Overview", icon: LayoutDashboard },
+    { name: "Resume", icon: FileText },
+    { name: "Projects", icon: FolderKanban },
+    { name: "Interviews", icon: Video },
+    { name: "Reports", icon: ChartNoAxesCombined },
+    { name: "Schedule", icon: CalendarDays },
   ];
 
   const handleMenuClick = (name) => {
@@ -41,51 +39,59 @@ function Sidebar({
   return (
     <>
       {sidebarOpen && (
-        <div
+        <button
+          type="button"
+          aria-label="Close navigation"
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-40 bg-slate-200/50 backdrop-blur-sm lg:hidden"
-        ></div>
+          className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden"
+        ></button>
       )}
 
       <aside
-        className={`glass-dark fixed left-0 top-0 z-50 flex h-screen w-[270px] flex-col transition-transform duration-300 lg:translate-x-0 ${
+        className={`fixed left-0 top-0 z-50 flex h-screen w-[256px] flex-col border-r border-[var(--tv-border)] bg-[var(--tv-surface)] transition-transform duration-200 lg:translate-x-0 ${
           sidebarOpen
             ? "translate-x-0"
             : "-translate-x-full"
         }`}
       >
-        <div className="flex h-[73px] items-center justify-between border-b border-slate-200 px-5">
-          <div className="flex items-center gap-3">
-            <div className="glass-button flex h-10 w-10 items-center justify-center rounded-xl font-bold text-white">
+        <div className="flex h-16 items-center justify-between border-b border-[var(--tv-border)] px-5">
+          <button
+            type="button"
+            onClick={() => handleMenuClick("Overview")}
+            className="flex items-center gap-3 text-left"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
               T
-            </div>
+            </span>
 
-            <div>
-              <h1 className="text-lg font-bold text-slate-900">
+            <span>
+              <span className="block text-base font-bold text-slate-900">
                 TalentVue
-                <span className="text-indigo-500"> AI</span>
-              </h1>
+                <span className="text-indigo-600"> AI</span>
+              </span>
 
-              <p className="text-[9px] uppercase tracking-[0.18em] text-slate-500">
+              <span className="block text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-500">
                 Interview Intelligence
-              </p>
-            </div>
-          </div>
+              </span>
+            </span>
+          </button>
 
           <button
+            type="button"
+            aria-label="Close navigation"
             onClick={() => setSidebarOpen(false)}
-            className="glass-card flex h-9 w-9 items-center justify-center rounded-lg text-xl text-slate-500 lg:hidden"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--tv-border)] text-slate-500 lg:hidden"
           >
-            ×
+            <X size={16} />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-6">
-          <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+        <div className="flex-1 overflow-y-auto px-3 py-5">
+          <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
             Main Menu
           </p>
 
-          <nav className="space-y-2">
+          <nav className="space-y-1">
             {menuItems.map((item) => {
               const isActive =
                 activePage === item.name;
@@ -93,71 +99,86 @@ function Sidebar({
               return (
                 <button
                   key={item.name}
+                  type="button"
                   onClick={() =>
                     handleMenuClick(item.name)
                   }
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition ${
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition ${
                     isActive
-                      ? "glass-button text-white"
-                      : "text-slate-600 hover:bg-white/70 hover:text-indigo-600"
+                      ? "bg-indigo-50 text-indigo-700"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-indigo-700"
                   }`}
                 >
-                  <span
-                    className={`flex h-9 min-w-9 items-center justify-center rounded-lg text-xs font-bold ${
-                      isActive
-                        ? "bg-white/20"
-                        : "glass-card"
-                    }`}
-                  >
-                    {item.symbol}
-                  </span>
+                  <item.icon size={18} />
 
-                  {item.label || item.name}
+                  {item.name}
                 </button>
               );
             })}
           </nav>
 
-          <p className="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+          <p className="mb-2 mt-7 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
             Practice
           </p>
 
           <button
+            type="button"
             onClick={() =>
               handleMenuClick("Start Interview")
             }
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-slate-600 transition hover:bg-white/70 hover:text-indigo-600"
+            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition ${
+              activePage === "Start Interview"
+                ? "bg-indigo-50 text-indigo-700"
+                : "text-slate-600 hover:bg-slate-50 hover:text-indigo-700"
+            }`}
           >
-            <span className="glass-card flex h-9 min-w-9 items-center justify-center rounded-lg text-xs font-bold">
-              +
-            </span>
+            <PlayCircle size={18} />
 
             Start Interview
           </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              handleMenuClick("Settings")
+            }
+            className={`mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition ${
+              activePage === "Settings"
+                ? "bg-indigo-50 text-indigo-700"
+                : "text-slate-600 hover:bg-slate-50 hover:text-indigo-700"
+            }`}
+          >
+            <SettingsIcon size={18} />
+
+            Settings
+          </button>
         </div>
 
-        <div className="border-t border-slate-200 p-4">
-          <div className="glass-card rounded-2xl p-3">
+        <div className="border-t border-[var(--tv-border)] p-3">
+          <div className="rounded-xl border border-[var(--tv-border)] bg-[var(--tv-surface-soft)] p-3">
             <div className="flex items-center gap-3">
-              <div className="glass-button flex h-10 min-w-10 items-center justify-center rounded-full font-bold text-white">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
                 {firstLetter}
-              </div>
+              </span>
 
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-slate-900">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-slate-900">
                   {user?.name || "User"}
-                </p>
+                </span>
 
-                <p className="truncate text-xs text-slate-500">
+                <span className="block truncate text-xs text-slate-500">
                   {user?.email}
-                </p>
-              </div>
+                </span>
+              </span>
             </div>
 
             <button
+              type="button"
               onClick={handleLogout}
-              className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--tv-border)] px-3 py-2 text-xs font-semibold text-slate-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
             >
+              <LogOut size={14} />
+
               Logout
             </button>
           </div>

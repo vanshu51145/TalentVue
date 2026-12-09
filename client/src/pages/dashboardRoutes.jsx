@@ -7,6 +7,8 @@ import ResumeUpload from "./ResumeUpload";
 import ProjectUpload from "./ProjectUpload";
 import InterviewSetup from "./InterviewSetup";
 import InterviewRoom from "./InterviewRoom";
+import ScheduleInterview from "./ScheduleInterview";
+import Settings from "./Settings";
 import Report from "./Report";
 import DashboardOverview from "../components/dashboard/DashboardOverview";
 import PreInterviewCheck from "./PreInterviewCheck";
@@ -45,26 +47,26 @@ function ComingSoon({
     title = "Start Mock Interview";
 
     description =
-      "Interview setup, role selection, difficulty and interview type will be built in the upcoming interview module.";
+      "Search or type a target role, choose difficulty and interview type, then start with or without a resume.";
   }
 
   return (
-    <section className="flex min-h-[calc(100vh-130px)] items-center justify-center">
-      <div className="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-7 text-center shadow-sm sm:p-10">
+    <section className="flex min-h-[60vh] items-center justify-center px-4 py-10">
+      <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
 
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-xl font-bold text-indigo-600">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-base font-bold text-indigo-600">
           T
         </div>
 
-        <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
+        <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-600">
           TalentVue AI
         </p>
 
-        <h1 className="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">
+        <h1 className="mt-2 text-xl font-bold text-slate-900 sm:text-2xl">
           {title}
         </h1>
 
-        <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-slate-500">
+        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">
           {description}
         </p>
 
@@ -72,7 +74,7 @@ function ComingSoon({
           onClick={() =>
             setActivePage("Overview")
           }
-          className="mt-7 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+          className="mt-5 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
         >
           ← Back to Dashboard
         </button>
@@ -133,6 +135,23 @@ export function DashboardChild({
     return (
       <Report
         user={user}
+        setActivePage={setActivePage}
+      />
+    );
+  }
+
+  if (page === "schedule") {
+    return (
+      <ScheduleInterview
+        user={user}
+        setActivePage={setActivePage}
+      />
+    );
+  }
+
+  if (page === "settings") {
+    return (
+      <Settings
         setActivePage={setActivePage}
       />
     );

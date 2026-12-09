@@ -1,8 +1,6 @@
-const dotenv = require("dotenv");
-dotenv.config();
-
 const express = require("express");
 const cors = require("cors");
+const dotenv = require("dotenv");
 const rateLimit = require("express-rate-limit");
 const helmet = require("helmet");
 
@@ -13,8 +11,8 @@ const resumeRoutes = require("./routes/resumeRoutes");
 const projectRoutes = require("./routes/projectRoutes");
 const interviewRoutes = require("./routes/interviewRoutes");
 const aiRoutes = require("./routes/aiRoutes");
-const notificationRoutes = require("./routes/notificationRoutes");
 const errorHandler = require("./middleware/errorHandler");
+dotenv.config();
 
 // Fail fast when the CORS allowlist is missing or malformed so a
 // misconfigured deploy never silently falls back to wildcard CORS
@@ -91,10 +89,6 @@ app.use("/api/resume", resumeRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/interviews", interviewRoutes);
 app.use("/api/ai", aiRoutes);
-app.use(
-  "/api/notifications",
-  notificationRoutes
-);
 app.get("/", (req, res) => {
   res.json({
     message: "TalentVue AI Backend is running",

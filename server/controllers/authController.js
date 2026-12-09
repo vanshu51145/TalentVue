@@ -1,33 +1,52 @@
-const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
-const { sendResetPasswordEmail } = require("../utils/emailService");
+const { sendPasswordResetEmail } = require("../utils/mailer");
+
+const createResetOtp = () => {
+  const otp = String(crypto.randomInt(100000, 1000000));
+  const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+  return { otp, otpHash };
+};
 
 // Register User
 const registerUser = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const rawName = typeof req.body.name === "string" ? req.body.name.trim() : "";
+    const rawEmail = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const rawPassword = typeof req.body.password === "string" ? req.body.password : "";
 
-    if (!name || !email || !password) {
+    if (!rawName || !rawEmail || !rawPassword) {
       return res.status(400).json({
         message: "Please fill all fields",
       });
     }
 
-    const existingUser = await User.findOne({ email });
-
-    if (existingUser) {
+    if (rawName.length < 3) {
       return res.status(400).json({
-        message: "User already exists",
+        message: "Name must contain at least 3 characters.",
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail);
+    if (!emailOk) {
+      return res.status(400).json({
+        message: "Please enter a valid email address.",
+      });
+    }
+
+    if (rawPassword.length < 6) {
+      return res.status(400).json({
+        message: "Password must contain at least 6 characters.",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(rawPassword, 10);
 
     const user = await User.create({
-      name,
-      email,
+      name: rawName,
+      email: rawEmail,
       password: hashedPassword,
     });
 
@@ -40,9 +59,14 @@ const registerUser = async (req, res) => {
       },
     });
   } catch (error) {
+    if (error && error.code === 11000) {
+      return res.status(409).json({
+        message: "An account with this email already exists.",
+      });
+    }
     console.error("REGISTER ERROR:", error);
     res.status(500).json({
-      message: "Server error",
+      message: "Server error. Check MongoDB connection and try again.",
     });
   }
 };
@@ -50,7 +74,8 @@ const registerUser = async (req, res) => {
 // Login User
 const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const password = typeof req.body.password === "string" ? req.body.password : "";
 
     // Check fields
     if (!email || !password) {
@@ -109,158 +134,81 @@ const loginUser = async (req, res) => {
   }
 };
 
-// Forgot Password: send reset link to registered email
 const forgotPassword = async (req, res) => {
   try {
-    const { email } = req.body;
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const genericMsg =
+      "If an account exists for this email, you’ll receive a 6-digit OTP (check inbox/spam). If email is not configured, the OTP may be shown on screen in development.";
 
     if (!email) {
-      return res.status(400).json({
-        message: "Please provide your email address.",
-      });
+      return res.status(400).json({ message: "Please enter your email address." });
     }
 
     const user = await User.findOne({ email });
-
     if (!user) {
-      // Generic response: do not reveal whether the email exists
-      return res.status(200).json({
-        message:
-          "If an account exists for this email, a password reset link has been sent.",
-      });
+      return res.status(200).json({ message: genericMsg });
     }
 
-    // Generate cryptographically secure reset token
-    const resetToken = crypto.randomBytes(32).toString("hex");
-
-    // Hash the token before storing in MongoDB (never store plain text)
-    const resetTokenHash = await bcrypt.hash(resetToken, 10);
-
-    // Set expiry: 15 minutes from now
-    const resetExpires = Date.now() + 15 * 60 * 1000;
-
-    user.passwordResetToken = resetTokenHash;
-    user.passwordResetExpires = resetExpires;
-
+    const { otp, otpHash } = createResetOtp();
+    user.resetOtpHash = otpHash;
+    user.resetOtpExpires = new Date(Date.now() + 10 * 60 * 1000);
     await user.save();
 
-    // Build reset link (frontend URL configurable via env var)
-    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
-    const resetUrl = `${frontendUrl}/reset-password?token=${resetToken}&email=${encodeURIComponent(
-      email
-    )}`;
-
-    // Send the reset email without blocking the HTTP response. The reset
-    // token is already saved, so a slow SMTP delivery cannot cause a
-    // frontend timeout while the reset email still arrives.
-    sendResetPasswordEmail({ email, resetUrl }).catch((emailError) => {
-      console.error(
-        "EMAIL SEND ERROR:",
-        {
-          code: emailError.code,
-          command: emailError.command,
-          response: emailError.response,
-          message: emailError.message,
-        }
-      );
-
-      // Best-effort cleanup so a retry can start fresh.
-      user.passwordResetToken = undefined;
-      user.passwordResetExpires = undefined;
-      user.save().catch((saveError) => {
-        console.error("RESET TOKEN CLEAR ERROR:", saveError.message);
+    let emailSent = false;
+    try {
+      const result = await sendPasswordResetEmail({
+        to: user.email,
+        resetLink: `Your TalentVue password reset OTP is: ${otp} (valid for 10 minutes).`,
       });
-    });
+      emailSent = Boolean(result && result.sent);
+    } catch (mailErr) {
+      console.error("RESET OTP EMAIL SEND FAILED:", mailErr);
+    }
 
-    res.status(200).json({
-      message:
-        "If an account exists for this email, a password reset link has been sent.",
+    return res.status(200).json({
+      message: emailSent ? "OTP sent to your email." : genericMsg,
+      devOtp: emailSent ? undefined : otp,
     });
   } catch (error) {
-    console.error("FORGOT PASSWORD ERROR:", error.message);
-    res.status(500).json({
-      message: "Server error",
-    });
+    console.error("FORGOT PASSWORD ERROR:", error);
+    return res.status(500).json({ message: "Server error" });
   }
 };
 
-// Reset Password: validate token and set new password
 const resetPassword = async (req, res) => {
   try {
-    const { email, token, newPassword } = req.body;
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const otp = typeof req.body.otp === "string" ? req.body.otp.trim() : "";
+    const password = typeof req.body.password === "string" ? req.body.password : "";
 
-    if (!email || !token || !newPassword) {
-      return res.status(400).json({
-        message: "Email, reset token, and new password are required.",
-      });
+    if (!email || !otp || !password) {
+      return res.status(400).json({ message: "Email, OTP and new password are required." });
     }
 
-    if (newPassword.length < 6) {
-      return res.status(400).json({
-        message: "Password must be at least 6 characters long.",
-      });
+    if (password.length < 6) {
+      return res.status(400).json({ message: "Password must be at least 6 characters." });
     }
 
-    const user = await User.findOne({ email });
+    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+    const user = await User.findOne({
+      email,
+      resetOtpHash: otpHash,
+      resetOtpExpires: { $gt: new Date() },
+    });
 
     if (!user) {
-      return res.status(400).json({
-        message: "Invalid or expired reset token.",
-      });
+      return res.status(400).json({ message: "Invalid or expired OTP." });
     }
 
-    if (
-      !user.passwordResetToken ||
-      !user.passwordResetExpires
-    ) {
-      return res.status(400).json({
-        message: "Invalid or expired reset token.",
-      });
-    }
-
-    // Check token expiry
-    if (Date.now() > user.passwordResetExpires) {
-      // Clear expired token
-      user.passwordResetToken = undefined;
-      user.passwordResetExpires = undefined;
-      await user.save();
-
-      return res.status(400).json({
-        message: "Reset token has expired. Please request a new one.",
-      });
-    }
-
-    // Compare provided token with stored hash
-    const isTokenValid = await bcrypt.compare(token, user.passwordResetToken);
-
-    if (!isTokenValid) {
-      return res.status(400).json({
-        message: "Invalid or expired reset token.",
-      });
-    }
-
-    // Hash the new password using existing bcrypt configuration
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-    user.password = hashedPassword;
-
-    // Clear the used reset token and expiry (single-use)
-    user.passwordResetToken = undefined;
-    user.passwordResetExpires = undefined;
-
-    // Record password change timestamp (for future JWT invalidation)
-    user.passwordChangedAt = new Date();
-
+    user.password = await bcrypt.hash(password, 10);
+    user.resetOtpHash = null;
+    user.resetOtpExpires = null;
     await user.save();
 
-    res.status(200).json({
-      message: "Password reset successfully. You can now log in with your new password.",
-    });
+    return res.status(200).json({ message: "Password updated. You can now login." });
   } catch (error) {
-    console.error("RESET PASSWORD ERROR:", error.message);
-    res.status(500).json({
-      message: "Server error",
-    });
+    console.error("RESET PASSWORD ERROR:", error);
+    return res.status(500).json({ message: "Server error" });
   }
 };
 

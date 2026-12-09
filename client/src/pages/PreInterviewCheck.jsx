@@ -6,10 +6,6 @@ import {
   useState,
 } from "react";
 
-const VOICE_RMS_START = 0.02;
-const VOICE_RMS_RELEASE = 0.012;
-const VOICE_SUSTAIN_MS = 400;
-
 function PreInterviewCheck({
   user,
   setActivePage,
@@ -18,11 +14,6 @@ function PreInterviewCheck({
   const audioContextRef = useRef(null);
   const analyserRef = useRef(null);
   const animationFrameRef = useRef(null);
-  const voiceActivityStartRef = useRef(null);
-  const voiceVerifiedRef = useRef(false);
-  const trackListenersRef = useRef(null);
-  const testRunIdRef = useRef(0);
-  const isMountedRef = useRef(true);
 
   const [setup, setSetup] = useState(null);
 
@@ -49,11 +40,6 @@ function PreInterviewCheck({
   const [
     soundDetected,
     setSoundDetected,
-  ] = useState(false);
-
-  const [
-    voiceVerified,
-    setVoiceVerified,
   ] = useState(false);
 
   const [
@@ -189,92 +175,8 @@ function PreInterviewCheck({
   // STOP MICROPHONE
   // ------------------------------------------------
 
-  const releaseMicrophone = useCallback(() => {
-    if (
-      animationFrameRef.current
-    ) {
-      cancelAnimationFrame(
-        animationFrameRef.current
-      );
-
-      animationFrameRef.current =
-        null;
-    }
-
-    if (trackListenersRef.current) {
-      trackListenersRef.current();
-
-      trackListenersRef.current = null;
-    }
-
-    if (streamRef.current) {
-      streamRef.current
-        .getTracks()
-        .forEach((track) => {
-          track.stop();
-        });
-
-      streamRef.current = null;
-    }
-
-    const context =
-      audioContextRef.current;
-
-    audioContextRef.current = null;
-
-    analyserRef.current = null;
-
-    voiceActivityStartRef.current =
-      null;
-
-    setIsMicTesting(false);
-
-    setMicLevel(0);
-
-    return context;
-  }, []);
-
   const stopMicrophone = useCallback(
     async (preserveStatus = true) => {
-      const context =
-        releaseMicrophone();
-
-      if (
-        context &&
-        context.state !== "closed"
-      ) {
-        try {
-          await context.close();
-        } catch (error) {
-          console.error(error);
-        }
-      }
-
-      if (!preserveStatus) {
-        voiceVerifiedRef.current = false;
-
-        setVoiceVerified(false);
-
-        setSoundDetected(false);
-      } else if (voiceVerifiedRef.current) {
-        setMicStatus("verified");
-      }
-    },
-    [releaseMicrophone]
-  );
-
-  // ------------------------------------------------
-  // CLEANUP
-  // ------------------------------------------------
-
-  useEffect(() => {
-    isMountedRef.current = true;
-
-    return () => {
-      isMountedRef.current = false;
-
-      testRunIdRef.current += 1;
-
       if (
         animationFrameRef.current
       ) {
@@ -284,12 +186,6 @@ function PreInterviewCheck({
 
         animationFrameRef.current =
           null;
-      }
-
-      if (trackListenersRef.current) {
-        trackListenersRef.current();
-
-        trackListenersRef.current = null;
       }
 
       if (streamRef.current) {
@@ -307,70 +203,65 @@ function PreInterviewCheck({
         audioContextRef.current.state !==
           "closed"
       ) {
-        audioContextRef.current
-          .close()
-          .catch(() => {});
+        try {
+          await audioContextRef.current.close();
+        } catch (error) {
+          console.error(error);
+        }
 
         audioContextRef.current =
           null;
       }
-    };
-  }, []);
+
+      analyserRef.current = null;
+
+      setIsMicTesting(false);
+
+      setMicLevel(0);
+
+      if (
+        preserveStatus &&
+        microphonePermission
+      ) {
+        setMicStatus("ready");
+      }
+    },
+    [microphonePermission]
+  );
+
+  // ------------------------------------------------
+  // CLEANUP
+  // ------------------------------------------------
 
   useEffect(() => {
-    const mediaDevices =
-      navigator.mediaDevices;
-
-    if (
-      !mediaDevices ||
-      typeof mediaDevices.addEventListener !==
-        "function"
-    ) {
-      return;
-    }
-
-    const handleDeviceChange = () => {
+    return () => {
       if (
-        !streamRef.current &&
-        !voiceVerifiedRef.current
+        animationFrameRef.current
       ) {
-        return;
+        cancelAnimationFrame(
+          animationFrameRef.current
+        );
       }
 
-      voiceVerifiedRef.current = false;
+      if (streamRef.current) {
+        streamRef.current
+          .getTracks()
+          .forEach((track) => {
+            track.stop();
+          });
+      }
 
-      voiceActivityStartRef.current =
-        null;
-
-      setVoiceVerified(false);
-
-      setSoundDetected(false);
-
-      setMicrophonePermission(false);
-
-      setMicrophoneName("");
-
-      setMicStatus("idle");
-
-      setError(
-        "Audio device changed. Please test your microphone again."
-      );
-
-      stopMicrophone(false);
+      if (
+        audioContextRef.current &&
+        audioContextRef.current.state !==
+          "closed"
+      ) {
+        audioContextRef.current
+          .close()
+          .catch(() => {});
+      }
     };
-
-    mediaDevices.addEventListener(
-      "devicechange",
-      handleDeviceChange
-    );
-
-    return () => {
-      mediaDevices.removeEventListener(
-        "devicechange",
-        handleDeviceChange
-      );
-    };
-  }, [stopMicrophone]);
+  }, []);
 
   // ------------------------------------------------
   // MICROPHONE TEST
@@ -385,16 +276,6 @@ function PreInterviewCheck({
         !navigator.mediaDevices
           .getUserMedia
       ) {
-        voiceVerifiedRef.current = false;
-
-        setVoiceVerified(false);
-
-        setMicrophonePermission(false);
-
-        setMicrophoneName("");
-
-        setSoundDetected(false);
-
         setMicStatus("error");
 
         setError(
@@ -404,64 +285,23 @@ function PreInterviewCheck({
         return;
       }
 
-      const runId =
-        testRunIdRef.current + 1;
-
-      testRunIdRef.current = runId;
-
       try {
-        const previousContext =
-          releaseMicrophone();
-
-        voiceVerifiedRef.current = false;
-
-        voiceActivityStartRef.current =
-          null;
-
-        setVoiceVerified(false);
-
-        setSoundDetected(false);
-
-        setMicrophonePermission(
-          false
-        );
-
-        setMicrophoneName("");
+        await stopMicrophone(false);
 
         setMicStatus("requesting");
 
-        const streamPromise =
-          navigator.mediaDevices.getUserMedia(
-            {
-              audio: true,
-            }
-          );
-
-        if (
-          previousContext &&
-          previousContext.state !==
-            "closed"
-        ) {
-          previousContext
-            .close()
-            .catch(() => {});
-        }
+        setSoundDetected(false);
 
         const stream =
-          await streamPromise;
-
-        if (
-          runId !== testRunIdRef.current ||
-          !isMountedRef.current
-        ) {
-          stream
-            .getTracks()
-            .forEach((track) => {
-              track.stop();
-            });
-
-          return;
-        }
+          await navigator.mediaDevices.getUserMedia(
+            {
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+              },
+            }
+          );
 
         streamRef.current =
           stream;
@@ -469,20 +309,9 @@ function PreInterviewCheck({
         const audioTrack =
           stream.getAudioTracks()[0];
 
-        if (
-          !audioTrack ||
-          audioTrack.readyState ===
-            "ended" ||
-          !audioTrack.enabled
-        ) {
+        if (!audioTrack) {
           throw new Error(
-            "No usable microphone track found."
-          );
-        }
-
-        if (audioTrack.muted) {
-          throw new Error(
-            "The microphone is muted or unavailable."
+            "No microphone track found."
           );
         }
 
@@ -494,74 +323,6 @@ function PreInterviewCheck({
         setMicrophonePermission(
           true
         );
-
-        const invalidateMicrophone = (
-          message
-        ) => {
-          if (
-            runId !==
-              testRunIdRef.current ||
-            !isMountedRef.current
-          ) {
-            return;
-          }
-
-          voiceVerifiedRef.current = false;
-
-          voiceActivityStartRef.current =
-            null;
-
-          setVoiceVerified(false);
-
-          setSoundDetected(false);
-
-          setMicrophonePermission(
-            false
-          );
-
-          setMicrophoneName("");
-
-          setMicStatus("error");
-
-          setError(message);
-
-          stopMicrophone(false);
-        };
-
-        const handleTrackEnded = () => {
-          invalidateMicrophone(
-            "Microphone disconnected. Please test it again."
-          );
-        };
-
-        const handleTrackMute = () => {
-          invalidateMicrophone(
-            "Microphone is muted. Please unmute it and test again."
-          );
-        };
-
-        audioTrack.addEventListener(
-          "ended",
-          handleTrackEnded
-        );
-
-        audioTrack.addEventListener(
-          "mute",
-          handleTrackMute
-        );
-
-        trackListenersRef.current =
-          () => {
-            audioTrack.removeEventListener(
-              "ended",
-              handleTrackEnded
-            );
-
-            audioTrack.removeEventListener(
-              "mute",
-              handleTrackMute
-            );
-          };
 
         const AudioContextClass =
           window.AudioContext ||
@@ -584,28 +345,6 @@ function PreInterviewCheck({
           "suspended"
         ) {
           await audioContext.resume();
-        }
-
-        if (
-          runId !== testRunIdRef.current ||
-          !isMountedRef.current
-        ) {
-          await audioContext
-            .close()
-            .catch(() => {});
-
-          audioContextRef.current =
-            null;
-
-          stream
-            .getTracks()
-            .forEach((track) => {
-              track.stop();
-            });
-
-          streamRef.current = null;
-
-          return;
         }
 
         const source =
@@ -678,50 +417,10 @@ function PreInterviewCheck({
 
           setMicLevel(level);
 
-          const now =
-            performance.now();
-
-          if (rms >= VOICE_RMS_START) {
-            if (
-              voiceActivityStartRef.current ===
-              null
-            ) {
-              voiceActivityStartRef.current =
-                now;
-            } else if (
-              !voiceVerifiedRef.current &&
-              now -
-                voiceActivityStartRef.current >=
-                VOICE_SUSTAIN_MS
-            ) {
-              voiceVerifiedRef.current = true;
-
-              setVoiceVerified(true);
-
-              setSoundDetected(true);
-
-              setMicStatus("verified");
-
-              const completedContext =
-                releaseMicrophone();
-
-              if (
-                completedContext &&
-                completedContext.state !==
-                  "closed"
-              ) {
-                completedContext
-                  .close()
-                  .catch(() => {});
-              }
-
-              return;
-            }
-          } else if (
-            rms <= VOICE_RMS_RELEASE
-          ) {
-            voiceActivityStartRef.current =
-              null;
+          if (level > 3) {
+            setSoundDetected(
+              true
+            );
           }
 
           animationFrameRef.current =
@@ -732,61 +431,15 @@ function PreInterviewCheck({
 
         updateMicLevel();
       } catch (error) {
-        if (
-          runId !== testRunIdRef.current
-        ) {
-          return;
-        }
-
         console.error(error);
 
-        voiceVerifiedRef.current = false;
-
-        voiceActivityStartRef.current =
-          null;
-
         setIsMicTesting(false);
-
-        setVoiceVerified(false);
-
-        setSoundDetected(false);
 
         setMicrophonePermission(
           false
         );
 
-        setMicrophoneName("");
-
         setMicLevel(0);
-
-        if (trackListenersRef.current) {
-          trackListenersRef.current();
-
-          trackListenersRef.current = null;
-        }
-
-        if (streamRef.current) {
-          streamRef.current
-            .getTracks()
-            .forEach((track) => {
-              track.stop();
-            });
-
-          streamRef.current = null;
-        }
-
-        if (
-          audioContextRef.current &&
-          audioContextRef.current.state !==
-            "closed"
-        ) {
-          audioContextRef.current
-            .close()
-            .catch(() => {});
-
-          audioContextRef.current =
-            null;
-        }
 
         if (
           error?.name ===
@@ -795,7 +448,7 @@ function PreInterviewCheck({
           setMicStatus("denied");
 
           setError(
-            "Microphone access is blocked. In Chrome, open Site Settings from the address bar, set Microphone to Allow, then reload this page and test again."
+            "Microphone permission was denied. Please allow microphone access from your browser settings."
           );
         } else if (
           error?.name ===
@@ -819,8 +472,7 @@ function PreInterviewCheck({
           setMicStatus("error");
 
           setError(
-            error?.message ||
-              "Unable to test the microphone."
+            "Unable to test the microphone."
           );
         }
       }
@@ -830,8 +482,8 @@ function PreInterviewCheck({
     await stopMicrophone(true);
 
     setMicStatus(
-      voiceVerifiedRef.current
-        ? "verified"
+      microphonePermission
+        ? "ready"
         : "idle"
     );
   };
@@ -952,18 +604,12 @@ function PreInterviewCheck({
   // ------------------------------------------------
 
   const microphoneReady =
-    microphonePermission &&
-    voiceVerified;
-
-  const isMicRequesting =
-    micStatus === "requesting";
+    microphonePermission;
 
   const canStartInterview =
     browserReady &&
-    microphonePermission &&
-    voiceVerified &&
-    speakerConfirmed &&
-    !isMicRequesting;
+    microphoneReady &&
+    speakerConfirmed;
 
   const completedChecks = [
     browserReady,
@@ -991,20 +637,9 @@ function PreInterviewCheck({
         return;
       }
 
-      if (isMicRequesting) {
+      if (!microphoneReady) {
         setError(
-          "Please wait for the microphone test to finish."
-        );
-
-        return;
-      }
-
-      if (
-        !microphonePermission ||
-        !voiceVerified
-      ) {
-        setError(
-          "Please test your microphone and speak until voice input is detected before starting."
+          "Please test your microphone before starting."
         );
 
         return;
@@ -1024,19 +659,7 @@ function PreInterviewCheck({
         // Bind this check to the interview session it validated
         sessionId: setup?.sessionId,
 
-        microphone: voiceVerified
-          ? "ready"
-          : "not-ready",
-
-        microphoneVerified:
-          voiceVerified,
-
-        voiceVerified,
-
-        voiceVerifiedAt:
-          voiceVerified
-            ? new Date().toISOString()
-            : null,
+        microphone: "ready",
 
         microphoneName,
 
@@ -1075,17 +698,17 @@ function PreInterviewCheck({
     return (
       <div className="flex min-h-[520px] items-center justify-center">
 
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 text-center shadow-sm sm:p-6">
 
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-xl font-bold text-red-500">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-lg font-bold text-red-500">
             !
           </div>
 
-          <h2 className="mt-5 text-xl font-bold text-slate-900">
+          <h2 className="mt-4 text-xl font-bold text-slate-900">
             Interview Setup Required
           </h2>
 
-          <p className="mt-3 text-sm leading-6 text-slate-500">
+          <p className="mt-2 text-sm leading-6 text-slate-500">
             {error ||
               "Configure your interview before running the device check."}
           </p>
@@ -1096,7 +719,7 @@ function PreInterviewCheck({
                 "Start Interview"
               )
             }
-            className="mt-6 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            className="mt-4 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
           >
             Configure Interview
           </button>
@@ -1149,7 +772,7 @@ function PreInterviewCheck({
       </section>
 
       {/* INTERVIEW SUMMARY */}
-      <section className="glass-dark mt-8 rounded-2xl p-5 sm:p-6">
+      <section className="mt-6 rounded-xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5">
 
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
 
@@ -1176,7 +799,7 @@ function PreInterviewCheck({
 
           </div>
 
-          <div className="glass-card rounded-xl px-5 py-3">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
 
             <p className="text-[10px] uppercase tracking-wider text-slate-500">
               Device Readiness
@@ -1190,10 +813,10 @@ function PreInterviewCheck({
 
         </div>
 
-        <div className="mt-5 h-2 overflow-hidden rounded-full bg-[#D3C9E8]/60">
+        <div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-200">
 
           <div
-            className="glass-button h-full rounded-full transition-all duration-500"
+            className="h-full rounded-full bg-indigo-600 transition-all duration-500"
             style={{
               width:
                 `${readinessPercentage}%`,
@@ -1212,13 +835,13 @@ function PreInterviewCheck({
       )}
 
       {/* MAIN */}
-      <section className="mt-6 grid gap-6 xl:grid-cols-[1.3fr_0.7fr]">
+      <section className="mt-6 grid gap-5 xl:grid-cols-[1.3fr_0.7fr]">
 
         {/* LEFT */}
-        <div className="space-y-6">
+        <div className="space-y-4">
 
           {/* MICROPHONE */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5">
 
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
@@ -1226,7 +849,7 @@ function PreInterviewCheck({
 
                 <div
                   className={`flex h-12 w-12 items-center justify-center rounded-xl text-xs font-bold ${
-                    voiceVerified
+                    microphonePermission
                       ? "bg-emerald-100 text-emerald-600"
                       : "bg-indigo-50 text-indigo-600"
                   }`}
@@ -1240,7 +863,7 @@ function PreInterviewCheck({
                     Microphone Test
                   </h2>
 
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-slate-500">
                     Speak normally and
                     check whether the input
                     meter responds.
@@ -1252,45 +875,39 @@ function PreInterviewCheck({
 
               <StatusBadge
                 status={
-                  voiceVerified
+                  microphonePermission
                     ? "success"
                     : micStatus ===
-                          "denied" ||
-                        micStatus ===
-                          "error"
-                      ? "error"
-                      : micStatus ===
-                            "requesting" ||
-                          isMicTesting ||
-                          microphonePermission
-                        ? "warning"
-                        : "neutral"
+                        "denied" ||
+                      micStatus ===
+                        "error"
+                    ? "error"
+                    : micStatus ===
+                      "requesting"
+                    ? "warning"
+                    : "neutral"
                 }
                 text={
-                  voiceVerified
+                  microphonePermission
                     ? "Ready"
                     : micStatus ===
-                        "requesting"
-                      ? "Requesting..."
-                      : micStatus ===
-                          "denied"
-                        ? "Permission Denied"
-                        : isMicTesting
-                          ? "Listening..."
-                          : microphonePermission
-                            ? "Not Verified"
-                            : "Not Tested"
+                      "requesting"
+                    ? "Requesting..."
+                    : micStatus ===
+                      "denied"
+                    ? "Permission Denied"
+                    : "Not Tested"
                 }
               />
 
             </div>
 
-            <div className="mt-6 rounded-2xl bg-slate-50 p-5">
+            <div className="mt-5 rounded-xl bg-slate-50 p-4">
 
               {microphoneName && (
                 <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
 
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-500">
                     Input Device
                   </span>
 
@@ -1335,7 +952,7 @@ function PreInterviewCheck({
 
                 <div
                   className={`h-2.5 w-2.5 rounded-full ${
-                    voiceVerified
+                    soundDetected
                       ? "bg-emerald-500"
                       : "bg-slate-300"
                   }`}
@@ -1343,14 +960,14 @@ function PreInterviewCheck({
 
                 <p
                   className={`text-xs font-medium ${
-                    voiceVerified
+                    soundDetected
                       ? "text-emerald-600"
-                      : "text-slate-400"
+                      : "text-slate-500"
                   }`}
                 >
-                  {voiceVerified
-                    ? "Voice detected! Microphone test completed successfully."
-                    : "Please speak to test your microphone."}
+                  {soundDetected
+                    ? "Voice input detected"
+                    : "Speak into your microphone to verify input"}
                 </p>
 
               </div>
@@ -1362,23 +979,18 @@ function PreInterviewCheck({
                     onClick={
                       startMicrophoneTest
                     }
-                    disabled={
-                      isMicRequesting
-                    }
-                    className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
                   >
-                    {isMicRequesting
-                      ? "Requesting Microphone..."
-                      : microphonePermission
-                        ? "Test Again"
-                        : "Test Microphone"}
+                    {microphonePermission
+                      ? "Test Again"
+                      : "Test Microphone"}
                   </button>
                 ) : (
                   <button
                     onClick={
                       handleStopMic
                     }
-                    className="rounded-xl bg-red-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-600"
+                    className="rounded-xl bg-red-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-600"
                   >
                     Stop Microphone Test
                   </button>
@@ -1386,34 +998,12 @@ function PreInterviewCheck({
 
               </div>
 
-              {micStatus === "denied" && (
-                <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
-
-                  <p className="text-xs font-semibold text-red-700">
-                    Microphone permission is blocked
-                  </p>
-
-                  <p className="mt-2 text-xs leading-5 text-red-600">
-                    In Chrome, click the site
-                    settings icon in the address
-                    bar (lock or tune icon), set
-                    Microphone to Allow, then
-                    reload this page and test
-                    again. You can also open
-                    Settings → Privacy and
-                    security → Site settings →
-                    Microphone.
-                  </p>
-
-                </div>
-              )}
-
             </div>
 
           </div>
 
           {/* SPEAKER */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5">
 
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
@@ -1435,7 +1025,7 @@ function PreInterviewCheck({
                     Speaker Test
                   </h2>
 
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-slate-500">
                     Play a short sound to
                     make sure your device
                     audio is working.
@@ -1466,7 +1056,7 @@ function PreInterviewCheck({
 
             </div>
 
-            <div className="mt-6 rounded-2xl bg-slate-50 p-5">
+            <div className="mt-5 rounded-xl bg-slate-50 p-4">
 
               <p className="text-sm text-slate-600">
                 Click the button below.
@@ -1482,7 +1072,7 @@ function PreInterviewCheck({
                   speakerStatus ===
                   "playing"
                 }
-                className="mt-5 rounded-xl border border-indigo-200 bg-white px-5 py-3 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-5 rounded-xl border border-indigo-200 bg-white px-5 py-2.5 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {speakerStatus ===
                 "playing"
@@ -1540,10 +1130,10 @@ function PreInterviewCheck({
         </div>
 
         {/* RIGHT */}
-        <aside className="space-y-6 xl:sticky xl:top-[95px] xl:self-start">
+        <aside className="space-y-4 xl:sticky xl:top-[95px] xl:self-start">
 
           {/* SYSTEM STATUS */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5">
 
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
               System Status
@@ -1553,7 +1143,7 @@ function PreInterviewCheck({
               Browser Readiness
             </h2>
 
-            <div className="mt-6 space-y-3">
+            <div className="mt-5 space-y-2">
 
               <CheckRow
                 label="Microphone API"
@@ -1594,13 +1184,13 @@ function PreInterviewCheck({
           </div>
 
           {/* ENVIRONMENT CHECK */}
-          <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
+          <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-4">
 
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
               Before You Begin
             </p>
 
-            <div className="mt-5 space-y-4">
+            <div className="mt-4 space-y-3">
 
               <PreparationItem
                 text="Find a quiet environment"
@@ -1627,7 +1217,7 @@ function PreInterviewCheck({
           </div>
 
           {/* READY CARD */}
-          <div className="glass-card rounded-2xl p-5 sm:p-6">
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5">
 
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
               Interview Readiness
@@ -1658,17 +1248,16 @@ function PreInterviewCheck({
 
             </div>
 
-            {!voiceVerified &&
-              microphonePermission && (
-                <div className="mt-4 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3">
+            {!soundDetected &&
+              microphoneReady && (
+                <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
 
                   <p className="text-xs leading-5 text-amber-700">
                     Microphone permission
                     is available, but voice
-                    input has not been
-                    detected yet. Please
-                    speak into your
-                    microphone to continue.
+                    input has not yet been
+                    detected. Test it again
+                    if necessary.
                   </p>
 
                 </div>
@@ -1679,20 +1268,17 @@ function PreInterviewCheck({
                 handleStartInterview
               }
               disabled={
-                !canStartInterview ||
-                isMicRequesting
+                !canStartInterview
               }
-              className={`mt-6 w-full rounded-xl px-5 py-3.5 text-sm font-semibold transition ${
+              className={`mt-5 w-full rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
                 canStartInterview
-                  ? "glass-button text-white"
-                  : "glass-card cursor-not-allowed text-slate-500"
+                  ? "bg-indigo-600 text-white hover:bg-indigo-700"
+                  : "cursor-not-allowed bg-slate-100 text-slate-500"
               }`}
             >
-              {isMicRequesting
-                ? "Testing Microphone..."
-                : canStartInterview
-                  ? "I'm Ready – Start Interview →"
-                  : "Complete Device Check"}
+              {canStartInterview
+                ? "I'm Ready – Start Interview →"
+                : "Complete Device Check"}
             </button>
 
           </div>
@@ -1760,7 +1346,7 @@ function CheckRow({
         </p>
 
         {optional && (
-          <p className="mt-0.5 text-[10px] text-slate-400">
+          <p className="mt-0.5 text-[10px] text-slate-500">
             Recommended
           </p>
         )}

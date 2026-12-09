@@ -67,18 +67,18 @@ function Chatbot() {
     <>
       {/* Chat Window */}
       {isOpen && (
-        <div className="glass-card fixed bottom-24 right-5 z-50 flex h-[450px] w-[350px] flex-col overflow-hidden rounded-2xl">
+        <div className="fixed bottom-16 right-4 z-50 flex h-[400px] max-h-[calc(100vh-5rem)] w-[calc(100vw-2rem)] max-w-[330px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:right-5">
 
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 text-slate-900">
-            <div className="flex items-center gap-3">
-              <div className="glass-button flex h-10 w-10 items-center justify-center rounded-full">
+          <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3 py-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-100 bg-indigo-50 text-sm">
                 🤖
               </div>
 
               <div>
-                <h3 className="font-semibold">AI Assistant</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="text-sm font-semibold text-slate-900">AI Assistant</h3>
+                <p className="text-[11px] text-slate-500">
                   Ask your doubts
                 </p>
               </div>
@@ -86,14 +86,14 @@ function Chatbot() {
 
             <button
               onClick={() => setIsOpen(false)}
-              className="rounded-full p-2 text-slate-500 hover:bg-white/70 hover:text-indigo-600"
+              className="rounded-lg p-1.5 text-slate-500 transition hover:bg-white hover:text-indigo-600"
             >
               <X size={20} />
             </button>
           </div>
 
           {/* Messages */}
-          <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          <div className="flex-1 space-y-2 overflow-y-auto bg-white p-3">
             {messages.map((msg, index) => (
               <div
                 key={index}
@@ -104,10 +104,10 @@ function Chatbot() {
                 }`}
               >
                 <div
-                  className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${
+                  className={`max-w-[85%] rounded-xl px-3 py-2 text-xs leading-5 ${
                     msg.sender === "user"
-                      ? "glass-button rounded-br-sm text-white"
-                      : "glass-card rounded-bl-sm text-slate-700"
+                      ? "rounded-br-sm bg-indigo-600 text-white"
+                      : "rounded-bl-sm border border-slate-200 bg-slate-50 text-slate-700"
                   }`}
                 >
                   {msg.text}
@@ -117,7 +117,7 @@ function Chatbot() {
 
             {isLoading && (
               <div className="flex justify-start">
-                <div className="glass-card rounded-2xl rounded-bl-sm px-4 py-2 text-sm text-slate-500">
+                <div className="rounded-xl rounded-bl-sm border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
                   Thinking...
                 </div>
               </div>
@@ -125,7 +125,7 @@ function Chatbot() {
           </div>
 
           {/* Input */}
-          <div className="glass-nav flex items-center gap-2 border-t p-3">
+          <div className="flex items-center gap-2 border-t border-slate-200 bg-slate-50 p-2.5">
             <input
               type="text"
               value={message}
@@ -135,13 +135,13 @@ function Chatbot() {
               }}
               disabled={isLoading}
               placeholder="Type your doubt..."
-              className="glass-card flex-1 rounded-full px-4 py-2 text-sm outline-none focus:border-indigo-400 disabled:opacity-60"
+              className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-indigo-500 disabled:opacity-60"
             />
 
             <button
               onClick={sendMessage}
               disabled={isLoading || !message.trim()}
-              className="glass-button flex h-10 w-10 items-center justify-center rounded-full text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Send size={18} />
             </button>
@@ -152,12 +152,12 @@ function Chatbot() {
       {/* Floating Chatbot Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="glass-button fixed bottom-5 right-5 z-50 flex h-16 w-16 items-center justify-center rounded-full text-white transition-all duration-300 hover:scale-110"
+        className="fixed bottom-5 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm transition hover:bg-indigo-700"
       >
         {isOpen ? (
-          <X size={28} />
+          <X size={22} />
         ) : (
-          <MessageCircle size={30} />
+          <MessageCircle size={22} />
         )}
       </button>
     </>

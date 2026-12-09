@@ -74,7 +74,7 @@ function Home() {
   ];
 
   return (
-    <div className="min-h-screen text-slate-900">
+    <div className="min-h-screen bg-[var(--tv-bg,#f8fafc)] text-slate-900">
       <Navbar />
 
       <main>
@@ -82,38 +82,33 @@ function Home() {
         {/* HERO SECTION */}
         <section
           id="home"
-          className="glass-nav relative scroll-mt-20 overflow-hidden"
+          className="scroll-mt-20 border-b border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)]"
         >
-          {/* Background Glow */}
-          <div className="absolute -left-32 top-24 h-72 w-72 rounded-full bg-indigo-300/40 blur-3xl"></div>
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-16">
 
-          <div className="absolute -right-32 bottom-20 h-80 w-80 rounded-full bg-pink-300/30 blur-3xl"></div>
-
-          <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-6 md:py-24 lg:min-h-[calc(100vh-73px)] lg:grid-cols-2 lg:px-8">
-            
             {/* HERO LEFT */}
             <div>
-              <div className="glass-card inline-flex items-center rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 sm:text-sm">
+              <div className="inline-flex items-center rounded-full border border-[var(--tv-accent-border)] bg-[var(--tv-accent-soft)] px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--tv-accent)] sm:text-sm">
                 AI-Powered Interview Preparation
               </div>
 
-              <h1 className="mt-7 text-4xl font-bold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl xl:text-7xl">
+              <h1 className="mt-5 text-4xl font-bold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
                 Don't just say you
-                <span className="text-indigo-500"> have skills.</span>
+                <span className="text-indigo-700"> have skills.</span>
                 <br />
                 Prove them.
               </h1>
 
-              <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+              <p className="mt-4 max-w-xl text-base leading-7 text-slate-600">
                 TalentVue AI prepares you for real interviews using your
                 resume, projects, technical knowledge, project evidence, and
                 personalised follow-up questions.
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
                 <Link
                   to="/register"
-                  className="glass-button inline-flex items-center justify-center rounded-xl px-6 py-3.5 font-semibold text-white transition"
+                  className="inline-flex items-center justify-center rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-800"
                 >
                   Start Free Interview
                   <span className="ml-2">→</span>
@@ -121,25 +116,25 @@ function Home() {
 
                 <Link
                   to="/how-it-works"
-                  className="glass-card inline-flex items-center justify-center rounded-xl px-6 py-3.5 font-semibold text-slate-700 transition hover:text-indigo-600"
+                  className="inline-flex items-center justify-center rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)] px-5 py-3 text-sm font-semibold text-slate-700 shadow-xs transition hover:text-indigo-700"
                 >
                   How It Works
                 </Link>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-600">
+              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
                 <div className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
+                  <span className="text-emerald-600">✓</span>
                   Resume Based
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
+                  <span className="text-emerald-600">✓</span>
                   Project Focused
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-emerald-500">✓</span>
+                  <span className="text-emerald-600">✓</span>
                   AI Feedback
                 </div>
               </div>
@@ -147,12 +142,12 @@ function Home() {
 
             {/* HERO RIGHT */}
             <div className="mx-auto w-full max-w-xl">
-              <div className="glass-card rounded-[28px] p-4 sm:p-5">
-                
+              <div className="rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)] p-4 shadow-xs sm:p-5">
+
                 {/* Interview Card Header */}
-                <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+                <div className="flex items-center justify-between border-b border-[var(--tv-border,#e2e8f0)] pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="glass-button flex h-11 w-11 items-center justify-center rounded-xl font-bold text-white">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-700 text-xs font-bold text-white shadow-xs">
                       AI
                     </div>
 
@@ -161,31 +156,31 @@ function Home() {
                         Technical Interview
                       </h3>
 
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-slate-500">
                         Full Stack Developer
                       </p>
                     </div>
                   </div>
 
-                  <div className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">
+                  <div className="rounded-full border border-[var(--tv-border)] bg-[var(--tv-success-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--tv-success)]">
                     ● Live
                   </div>
                 </div>
 
                 {/* Question */}
-                <div className="py-5">
+                <div className="py-4">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                       Question 4 of 10
                     </span>
 
-                    <span className="glass-card rounded-lg px-3 py-1.5 text-xs text-slate-600">
+                    <span className="rounded-lg border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface-soft,#f8fafc)] px-2.5 py-1 text-xs text-slate-600">
                       01:24
                     </span>
                   </div>
 
-                  <div className="glass-card mt-5 rounded-2xl p-5">
-                    <p className="text-sm leading-7 text-slate-700 sm:text-base">
+                  <div className="mt-4 rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface-soft,#f8fafc)] p-4">
+                    <p className="text-sm leading-6 text-slate-700 sm:text-base">
                       You mentioned using Local Storage in your project. Why did
                       you choose it, and what limitations would you face if the
                       application scaled to thousands of users?
@@ -193,14 +188,14 @@ function Home() {
                   </div>
 
                   {/* Recording */}
-                  <div className="glass-card mt-5 rounded-2xl p-5">
+                  <div className="mt-4 rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface-soft,#f8fafc)] p-4">
                     <div className="flex items-center gap-3">
-                      <div className="glass-button flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-white">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-700 text-[10px] font-bold text-white shadow-xs">
                         MIC
                       </div>
 
                       <div>
-                        <p className="text-sm font-medium text-indigo-600">
+                        <p className="text-sm font-medium text-indigo-700">
                           Recording your answer
                         </p>
 
@@ -211,14 +206,14 @@ function Home() {
                     </div>
 
                     {/* Waveform */}
-                    <div className="mt-6 flex h-14 items-center justify-center gap-1.5">
+                    <div className="mt-5 flex h-12 items-center justify-center gap-1.5">
                       {[
                         22, 42, 30, 60, 36, 70, 28, 54, 38, 66, 32, 50, 26,
                         58, 40, 68, 30, 48,
                       ].map((height, index) => (
                         <span
                           key={index}
-                          className="w-1 rounded-full bg-indigo-400"
+                          className="w-1 rounded-full bg-indigo-500/70"
                           style={{
                             height: `${height}%`,
                           }}
@@ -228,8 +223,8 @@ function Home() {
                   </div>
 
                   {/* Scores */}
-                  <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
-                    <div className="glass-card rounded-xl p-3 sm:p-4">
+                  <div className="mt-4 grid grid-cols-3 gap-2">
+                    <div className="rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface-soft,#f8fafc)] p-3">
                       <p className="text-[10px] text-slate-500 sm:text-xs">
                         Technical
                       </p>
@@ -239,7 +234,7 @@ function Home() {
                       </p>
                     </div>
 
-                    <div className="glass-card rounded-xl p-3 sm:p-4">
+                    <div className="rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface-soft,#f8fafc)] p-3">
                       <p className="text-[10px] text-slate-500 sm:text-xs">
                         Delivery
                       </p>
@@ -249,7 +244,7 @@ function Home() {
                       </p>
                     </div>
 
-                    <div className="glass-card rounded-xl p-3 sm:p-4">
+                    <div className="rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface-soft,#f8fafc)] p-3">
                       <p className="text-[10px] text-slate-500 sm:text-xs">
                         Evidence
                       </p>
@@ -266,8 +261,8 @@ function Home() {
         </section>
 
         {/* STATS */}
-        <section className="glass-nav mt-8 border-y">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-5 py-10 text-center sm:px-6 lg:grid-cols-4 lg:px-8">
+        <section className="border-y border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)]">
+          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 text-center sm:px-6 lg:grid-cols-4 lg:px-8">
             <div>
               <h3 className="text-2xl font-bold text-slate-900 sm:text-3xl">
                 4+
@@ -309,46 +304,46 @@ function Home() {
         {/* HOW IT WORKS */}
         <section
           id="how-it-works"
-          className="scroll-mt-20 py-20 sm:py-24"
+          className="scroll-mt-20 py-12 sm:py-16"
         >
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-            
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-indigo-600">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-700">
                 How It Works
               </p>
 
-              <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                 Your personalised interview journey
               </h2>
 
-              <p className="mt-4 leading-7 text-slate-600">
+              <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
                 Start with your own resume and build a realistic interview
                 around your skills, projects, and target role.
               </p>
             </div>
 
-            <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {steps.map((step) => (
                 <div
                   key={step.number}
-                  className="glass-card group rounded-2xl p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  className="group rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)] p-5 shadow-xs transition duration-200 hover:border-[var(--tv-accent-border)]"
                 >
                   <div className="flex items-start justify-between">
-                    <div className="flex h-12 min-w-12 items-center justify-center rounded-xl bg-indigo-50 px-2 text-xs font-bold text-indigo-600 transition group-hover:bg-indigo-600 group-hover:text-white">
+                    <div className="flex h-10 min-w-10 items-center justify-center rounded-xl bg-[var(--tv-accent-soft)] px-2 text-xs font-bold text-[var(--tv-accent)] transition group-hover:bg-[var(--tv-accent-solid)] group-hover:text-white">
                       {step.symbol}
                     </div>
 
-                    <span className="text-sm font-bold text-slate-300">
+                    <span className="text-sm font-bold text-slate-400">
                       {step.number}
                     </span>
                   </div>
 
-                  <h3 className="mt-6 text-lg font-bold text-slate-900">
+                  <h3 className="mt-4 text-base font-bold text-slate-900 sm:text-lg">
                     {step.title}
                   </h3>
 
-                  <p className="mt-3 text-sm leading-6 text-slate-500">
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
                     {step.description}
                   </p>
                 </div>
@@ -360,40 +355,40 @@ function Home() {
         {/* FEATURES */}
         <section
           id="features"
-          className="glass-nav scroll-mt-20 py-20 sm:py-24"
+          className="scroll-mt-20 border-y border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)] py-12 sm:py-16"
         >
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-            
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
             <div className="max-w-2xl">
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-indigo-600">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-700">
                 Core Features
               </p>
 
-              <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                 More than a normal mock interview
               </h2>
 
-              <p className="mt-4 leading-7 text-slate-600">
+              <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
                 TalentVue is designed to improve how you explain, defend, and
                 demonstrate the skills mentioned in your resume.
               </p>
             </div>
 
-            <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {features.map((feature) => (
                 <div
                   key={feature.title}
-                  className="glass-card group rounded-2xl p-6 transition duration-300 hover:-translate-y-1"
+                  className="group rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface-soft,#f8fafc)] p-5 shadow-xs transition duration-200 hover:border-[var(--tv-accent-border)]"
                 >
-                  <div className="glass-card flex h-12 min-w-12 w-fit items-center justify-center rounded-xl px-3 text-xs font-bold text-indigo-600">
+                  <div className="flex h-10 min-w-10 w-fit items-center justify-center rounded-xl bg-[var(--tv-accent-soft)] px-3 text-xs font-bold text-[var(--tv-accent)]">
                     {feature.symbol}
                   </div>
 
-                  <h3 className="mt-5 text-lg font-bold text-slate-900">
+                  <h3 className="mt-4 text-base font-bold text-slate-900 sm:text-lg">
                     {feature.title}
                   </h3>
 
-                  <p className="mt-3 text-sm leading-6 text-slate-600">
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
                     {feature.description}
                   </p>
                 </div>
@@ -405,49 +400,49 @@ function Home() {
         {/* DIFFERENCE SECTION */}
         <section
           id="difference"
-          className="scroll-mt-20 py-20 sm:py-24"
+          className="scroll-mt-20 py-12 sm:py-16"
         >
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-            <div className="glass-card grid items-center gap-12 rounded-[28px] p-7 sm:p-10 lg:grid-cols-2 lg:p-14">
-              
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid items-center gap-8 rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)] p-5 shadow-xs sm:p-6 lg:grid-cols-2 lg:gap-12 lg:p-8">
+
               <div>
-                <p className="text-sm font-bold uppercase tracking-[0.18em] text-indigo-600">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-700">
                   What Makes TalentVue Different
                 </p>
 
-                <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                   Your project becomes part of the interview.
                 </h2>
 
-                <p className="mt-5 leading-7 text-slate-600">
+                <p className="mt-4 text-sm leading-6 text-slate-600 sm:text-base">
                   Instead of asking only generic interview questions,
                   TalentVue focuses on your project decisions, technologies,
                   contributions, challenges, and limitations.
                 </p>
 
-                <div className="mt-7 space-y-3">
-                  <div className="flex gap-3">
+                <div className="mt-6 space-y-2">
+                  <div className="flex gap-2.5">
                     <span className="font-bold text-emerald-600">✓</span>
                     <p className="text-sm text-slate-600">
                       Resume claim-based questions
                     </p>
                   </div>
 
-                  <div className="flex gap-3">
+                  <div className="flex gap-2.5">
                     <span className="font-bold text-emerald-600">✓</span>
                     <p className="text-sm text-slate-600">
                       Project contribution defence
                     </p>
                   </div>
 
-                  <div className="flex gap-3">
+                  <div className="flex gap-2.5">
                     <span className="font-bold text-emerald-600">✓</span>
                     <p className="text-sm text-slate-600">
                       Adaptive technical follow-ups
                     </p>
                   </div>
 
-                  <div className="flex gap-3">
+                  <div className="flex gap-2.5">
                     <span className="font-bold text-emerald-600">✓</span>
                     <p className="text-sm text-slate-600">
                       Weak-topic improvement suggestions
@@ -457,27 +452,27 @@ function Home() {
               </div>
 
               {/* Example */}
-              <div className="glass-card rounded-2xl p-6 sm:p-8">
+              <div className="rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface-soft,#f8fafc)] p-5">
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400">
                     Project Defence
                   </p>
 
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600">
+                  <span className="rounded-full border border-[var(--tv-border)] bg-[var(--tv-success-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--tv-success)]">
                     Evidence Based
                   </span>
                 </div>
 
-                <div className="glass-card mt-5 rounded-xl p-5">
-                  <p className="text-sm leading-7 text-slate-700 sm:text-base">
+                <div className="mt-4 rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)] p-4">
+                  <p className="text-sm leading-6 text-slate-700 sm:text-base">
                     You mentioned MongoDB in your project. Why did you choose a
                     document database instead of SQL, and what would change if
                     your application required complex relationships?
                   </p>
                 </div>
 
-                <div className="glass-card mt-5 rounded-xl p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+                <div className="mt-4 rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)] p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-indigo-700">
                     Interview Focus
                   </p>
 
@@ -494,33 +489,31 @@ function Home() {
         {/* CTA */}
         <section
           id="start"
-          className="scroll-mt-20 pb-20 sm:pb-24"
+          className="scroll-mt-20 pb-12 sm:pb-16"
         >
-          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-            <div className="glass-dark relative overflow-hidden rounded-[28px] px-6 py-14 text-center sm:px-10 sm:py-16">
-              
-              <div className="absolute -left-24 -top-24 h-56 w-56 rounded-full bg-[#D3C9E8]/25 blur-3xl"></div>
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)] px-5 py-10 text-center shadow-xs sm:px-8">
 
-              <div className="relative mx-auto max-w-2xl">
-                <p className="text-sm font-bold uppercase tracking-[0.18em] text-indigo-600">
+              <div className="mx-auto max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-700">
                   Start Preparing
                 </p>
 
-                <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                   Ready to test your interview skills?
                 </h2>
 
-                <p className="mt-4 leading-7 text-slate-600">
+                <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
                   Practise your projects, improve your answers, and prepare for
                   challenging interview questions before the real interview.
                 </p>
 
-              <Link
-                to="/register"
-                className="glass-button mt-8 inline-block rounded-xl px-7 py-3.5 font-semibold text-white transition"
-              >
-                Create Free Account →
-              </Link>
+                <Link
+                  to="/register"
+                  className="mt-6 inline-flex items-center justify-center rounded-xl bg-indigo-700 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-800"
+                >
+                  Create Free Account →
+                </Link>
               </div>
             </div>
           </div>

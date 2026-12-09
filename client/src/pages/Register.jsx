@@ -101,66 +101,62 @@ function Register() {
   };
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-2">
+    <div className="min-h-screen bg-[var(--tv-bg,#f8fafc)] lg:grid lg:grid-cols-2">
 
       {/* LEFT SECTION */}
-      <section className="glass-nav relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <section className="hidden flex-col justify-between border-r border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)] px-6 py-10 lg:flex lg:px-10">
 
-        <div className="absolute -left-32 top-20 h-80 w-80 rounded-full bg-indigo-300/40 blur-3xl"></div>
-
-        <div className="absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-pink-300/30 blur-3xl"></div>
-
-        <Link to="/" className="relative flex items-center gap-3">
-          <div className="glass-button flex h-11 w-11 items-center justify-center rounded-xl font-bold text-white">
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-700 text-sm font-bold text-white shadow-xs">
             T
           </div>
 
           <div>
-            <h1 className="text-xl font-bold text-slate-900">
+            <h1 className="text-lg font-bold text-slate-900">
               TalentVue
-              <span className="text-indigo-500"> AI</span>
+              <span className="text-indigo-700"> AI</span>
             </h1>
 
-            <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500">
               Interview Intelligence
             </p>
           </div>
         </Link>
 
-        <div className="relative max-w-lg">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-600">
+        <div className="max-w-lg">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-700">
             Start your preparation
           </p>
 
-          <h2 className="mt-5 text-4xl font-bold leading-tight text-slate-900 xl:text-5xl">
+          <h2 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">
             Build skills that you can actually
-            <span className="text-indigo-500"> defend.</span>
+            <span className="text-indigo-700"> defend.</span>
           </h2>
 
-          <p className="mt-6 leading-7 text-slate-600">
+          <p className="mt-4 text-sm leading-6 text-slate-600">
             Create your profile and prepare for technical, HR, project-based,
             and adaptive interviews built around your real experience.
           </p>
 
-          <div className="mt-8 space-y-4">
-            <div className="flex items-center gap-3 text-sm text-slate-700">
-              <span className="glass-card flex h-6 w-6 items-center justify-center rounded-full text-emerald-600">
+          <div className="mt-6 space-y-3">
+            <div className="flex items-center gap-2.5 text-sm text-slate-700">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tv-border)] bg-[var(--tv-success-soft)] text-[var(--tv-success)]">
                 ✓
               </span>
 
               Resume-based questions
             </div>
 
-            <div className="flex items-center gap-3 text-sm text-slate-700">
-              <span className="glass-card flex h-6 w-6 items-center justify-center rounded-full text-emerald-600">
+            <div className="flex items-center gap-2.5 text-sm text-slate-700">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tv-border)] bg-[var(--tv-success-soft)] text-[var(--tv-success)]">
                 ✓
               </span>
 
               Project defence preparation
             </div>
 
-            <div className="flex items-center gap-3 text-sm text-slate-700">
-              <span className="glass-card flex h-6 w-6 items-center justify-center rounded-full text-emerald-600">
+            <div className="flex items-center gap-2.5 text-sm text-slate-700">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--tv-border)] bg-[var(--tv-success-soft)] text-[var(--tv-success)]">
                 ✓
               </span>
 
@@ -169,62 +165,62 @@ function Register() {
           </div>
         </div>
 
-        <p className="relative text-sm text-slate-600">
+        <p className="text-xs text-slate-500">
           Practice • Prove • Improve
         </p>
       </section>
 
       {/* RIGHT SECTION */}
-      <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8">
+      <section className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-8">
 
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-md rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)] p-5 shadow-xs sm:p-6">
 
           {/* Mobile Logo */}
           <Link
             to="/"
-            className="mb-10 flex items-center justify-center gap-3 lg:hidden"
+            className="mb-6 flex items-center justify-center gap-2.5 lg:hidden"
           >
-            <div className="glass-button flex h-10 w-10 items-center justify-center rounded-xl font-bold text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-700 text-sm font-bold text-white shadow-xs">
               T
             </div>
 
-            <h1 className="text-xl font-bold text-slate-900">
+            <h1 className="text-lg font-bold text-slate-900">
               TalentVue
-              <span className="text-indigo-600"> AI</span>
+              <span className="text-indigo-700"> AI</span>
             </h1>
           </Link>
 
           <div>
-            <p className="text-sm font-semibold text-indigo-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-700">
               CREATE ACCOUNT
             </p>
 
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Start your interview journey
             </h2>
 
-            <p className="mt-3 text-sm leading-6 text-slate-500">
+            <p className="mt-2 text-sm leading-6 text-slate-500">
               Create your TalentVue account and start practising smarter.
             </p>
           </div>
 
           {/* Error */}
           {error && (
-            <div className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+            <div className="mt-5 rounded-xl border border-[var(--tv-border)] bg-[var(--tv-danger-soft)] px-4 py-3 text-sm text-[var(--tv-danger)]">
               {error}
             </div>
           )}
 
           <form
             onSubmit={handleSubmit}
-            className="mt-8 space-y-5"
+            className="mt-6 space-y-4"
           >
 
             {/* Name */}
             <div>
               <label
                 htmlFor="name"
-                className="mb-2 block text-sm font-semibold text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
               >
                 Full Name
               </label>
@@ -233,10 +229,11 @@ function Register() {
                 type="text"
                 id="name"
                 name="name"
+                autoComplete="name"
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="Enter your full name"
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                className="w-full rounded-xl border border-[var(--tv-border)] bg-[var(--tv-surface,#ffffff)] px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500/70 focus:ring-4 focus:ring-indigo-500/15"
               />
             </div>
 
@@ -244,7 +241,7 @@ function Register() {
             <div>
               <label
                 htmlFor="email"
-                className="mb-2 block text-sm font-semibold text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
               >
                 Email Address
               </label>
@@ -253,10 +250,11 @@ function Register() {
                 type="email"
                 id="email"
                 name="email"
+                autoComplete="username"
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                className="w-full rounded-xl border border-[var(--tv-border)] bg-[var(--tv-surface,#ffffff)] px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500/70 focus:ring-4 focus:ring-indigo-500/15"
               />
             </div>
 
@@ -264,7 +262,7 @@ function Register() {
             <div>
               <label
                 htmlFor="password"
-                className="mb-2 block text-sm font-semibold text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
               >
                 Password
               </label>
@@ -274,16 +272,17 @@ function Register() {
                   type={showPassword ? "text" : "password"}
                   id="password"
                   name="password"
+                  autoComplete="new-password"
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="Minimum 6 characters"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 pr-16 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                  className="w-full rounded-xl border border-[var(--tv-border)] bg-[var(--tv-surface,#ffffff)] px-4 py-3 pr-16 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500/70 focus:ring-4 focus:ring-indigo-500/15"
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-indigo-600"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-indigo-700 hover:text-indigo-800"
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
@@ -294,7 +293,7 @@ function Register() {
             <div>
               <label
                 htmlFor="confirmPassword"
-                className="mb-2 block text-sm font-semibold text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
               >
                 Confirm Password
               </label>
@@ -303,50 +302,50 @@ function Register() {
                 type={showPassword ? "text" : "password"}
                 id="confirmPassword"
                 name="confirmPassword"
+                autoComplete="new-password"
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 placeholder="Enter password again"
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                className="w-full rounded-xl border border-[var(--tv-border)] bg-[var(--tv-surface,#ffffff)] px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500/70 focus:ring-4 focus:ring-indigo-500/15"
               />
             </div>
 
             {/* Terms */}
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-2.5">
               <input
                 type="checkbox"
                 required
-                className="mt-1 h-4 w-4 accent-indigo-600"
+                className="mt-0.5 h-4 w-4 accent-indigo-700"
               />
 
               <p className="text-xs leading-5 text-slate-500">
                 I agree to the Terms of Service and Privacy Policy.
               </p>
             </div>
-
             {/* Submit */}
             <button
               type="submit"
               disabled={loading}
-              className="glass-button w-full rounded-xl px-5 py-3.5 font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl bg-indigo-700 px-4 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {loading ? "Creating Account..." : "Create Account"}
             </button>
           </form>
 
-          <p className="mt-7 text-center text-sm text-slate-500">
+          <p className="mt-6 text-center text-sm text-slate-500">
             Already have an account?{" "}
             <Link
               to="/login"
-              className="font-semibold text-indigo-600 hover:text-indigo-700"
+              className="font-semibold text-indigo-700 hover:text-indigo-800"
             >
               Login
             </Link>
           </p>
 
-          <div className="mt-8 text-center">
+          <div className="mt-6 text-center">
             <Link
               to="/"
-              className="text-sm font-medium text-slate-500 hover:text-indigo-600"
+              className="text-sm font-medium text-slate-500 hover:text-indigo-700"
             >
               ← Back to home
             </Link>
@@ -359,4 +358,3 @@ function Register() {
 }
 
 export default Register;
-

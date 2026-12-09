@@ -3,9 +3,7 @@ const rateLimit = require("express-rate-limit");
 
 const protect = require("../middleware/authMiddleware");
 const serviceAuth = require("../middleware/serviceAuth");
-const {
-  handleResumeUpload,
-} = require("../middleware/uploadMiddleware");
+const upload = require("../middleware/uploadMiddleware");
 
 const {
   uploadResume,
@@ -33,7 +31,7 @@ const analyzeLimiter = rateLimit({
 router.post(
   "/upload",
   protect,
-  handleResumeUpload,
+  upload.single("resume"),
   uploadResume
 );
 

@@ -5,212 +5,527 @@ import {
 } from "react";
 
 import {
-  ChevronDown,
-  LogOut,
+  Bell,
+  Menu,
+  Moon,
+  Settings as SettingsIcon,
+  Sun,
 } from "lucide-react";
+
+import { playNotificationSound } from "../../utils/appSettings";
+import { useDisplaySettings } from "../../utils/displaySettings";
+import {
+  calculateInterviewScore,
+  clearScheduledInterview,
+  getDashboardStats,
+  getInterviewSnapshot,
+  getLatestCompletedInterview,
+  getScheduledInterview,
+  getStorageKeys,
+} from "../../utils/storage";
+
+const NOTIFICATION_TONES = {
+  indigo: "bg-indigo-50 text-indigo-600",
+  emerald: "bg-emerald-50 text-emerald-600",
+  amber: "bg-amber-50 text-amber-600",
+  red: "bg-red-50 text-red-500",
+};
+
+const formatScheduleTime = (value) => {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "soon";
+  }
+
+  return date.toLocaleString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+};
+
+const buildNotifications = ({
+  stats,
+  snapshot,
+  scheduled,
+  latestReport,
+}) => {
+  const items = [];
+
+  if (snapshot?.status === "in_progress") {
+    const questionNumber =
+      Number(snapshot.currentQuestionIndex || 0) + 1;
+
+    items.push({
+      id: `unfinished-${snapshot.sessionId || snapshot.updatedAt || "interview"}`,
+      symbol: "I",
+      tone: "red",
+      title: "Resume your interview",
+      body: `You left question ${questionNumber} unfinished. Continue from where you stopped.`,
+      page: "Interview Room",
+    });
+  }
+
+  if (scheduled?.scheduledAt) {
+    const due =
+      new Date(scheduled.scheduledAt).getTime() <=
+      Date.now();
+
+    items.push({
+      id: `scheduled-${scheduled.scheduledAt}`,
+      symbol: "S",
+      tone: due ? "red" : "amber",
+      title: due
+        ? "Scheduled interview is due"
+        : "Interview scheduled",
+      body: due
+        ? `Your interview was scheduled for ${formatScheduleTime(scheduled.scheduledAt)}. Start it now.`
+        : `Your interview is scheduled for ${formatScheduleTime(scheduled.scheduledAt)}.`,
+      page: "Device Check",
+      action: "start-scheduled",
+      setup: scheduled,
+    });
+  }
+
+  if (latestReport) {
+    const reportId =
+      latestReport._id ||
+      latestReport.completedAt ||
+      latestReport.createdAt ||
+      "latest-report";
+
+    const score =
+      calculateInterviewScore(latestReport);
+
+    items.push({
+      id: `report-${reportId}`,
+      symbol: "%",
+      tone: score < 60 ? "red" : "emerald",
+      title: "Your interview report is ready",
+      body:
+        score > 0
+          ? `Your score was ${score}. Open the report to see strengths and next steps.`
+          : "Open the report to see strengths and next steps.",
+      page: "Reports",
+    });
+  }
+
+  if (!stats.resumeUploaded) {
+    items.push({
+      id: "resume-upload",
+      symbol: "R",
+      tone: "indigo",
+      title: "Upload your resume",
+      body: "Add a resume so interviews can use your real skills and experience.",
+      page: "Resume",
+    });
+  }
+
+  if (
+    stats.resumeUploaded &&
+    !stats.resumeAnalyzed
+  ) {
+    items.push({
+      id: "resume-analysis",
+      symbol: "A",
+      tone: "amber",
+      title: "Resume review pending",
+      body: "Your uploaded resume is waiting for an AI review.",
+      page: "Resume",
+    });
+  }
+
+  if (stats.projectCount === 0) {
+    items.push({
+      id: "project-evidence",
+      symbol: "P",
+      tone: "indigo",
+      title: "Add project evidence",
+      body: "Project details help the interviewer ask deeper questions.",
+      page: "Projects",
+    });
+  }
+
+  if (!stats.firstInterviewDone) {
+    items.push({
+      id: "first-interview",
+      symbol: "I",
+      tone: "emerald",
+      title: "Start your first interview",
+      body: "Practice with questions matched to your target role.",
+      page: "Start Interview",
+    });
+  }
+
+  if (!items.length) {
+    items.push({
+      id: "ready",
+      symbol: "✓",
+      tone: "emerald",
+      title: "You are ready to practice",
+      body: "Your profile and evidence are complete. Start an interview whenever you want.",
+      page: "Start Interview",
+    });
+  }
+
+  return items;
+};
 
 function Topbar({
   setSidebarOpen,
+  setActivePage,
   user,
-  handleLogout,
 }) {
-  const [menuOpen, setMenuOpen] =
-    useState(false);
-
-  const menuContainerRef = useRef(null);
-
-  const triggerRef = useRef(null);
-
   const firstLetter =
     user?.name?.charAt(0)?.toUpperCase() || "U";
 
+  const { resolvedTheme, setThemeMode } =
+    useDisplaySettings();
+
+  const dueSoundRef = useRef(null);
+
+  const [notificationsOpen, setNotificationsOpen] =
+    useState(false);
+
+  const [readIds, setReadIds] = useState([]);
+
+  const [, setRefreshTick] = useState(0);
+
+  const userId = user?.id;
+
+  const stats = getDashboardStats(userId);
+
+  const snapshot =
+    getInterviewSnapshot(userId);
+
+  const scheduled =
+    getScheduledInterview(userId);
+
+  const latestReport =
+    getLatestCompletedInterview(userId);
+
+  const notifications =
+    buildNotifications({
+      stats,
+      snapshot,
+      scheduled,
+      latestReport,
+    });
+
+  const unreadCount =
+    notifications.filter(
+      (item) => !readIds.includes(item.id)
+    ).length;
+
   useEffect(() => {
-    if (!menuOpen) return undefined;
+    if (!scheduled?.scheduledAt) {
+      return;
+    }
 
-    const handlePointerDown = (event) => {
-      if (
-        menuContainerRef.current &&
-        !menuContainerRef.current.contains(
-          event.target
-        )
-      ) {
-        setMenuOpen(false);
-      }
-    };
+    const due =
+      new Date(
+        scheduled.scheduledAt
+      ).getTime() <= Date.now();
 
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
+    if (
+      due &&
+      dueSoundRef.current !==
+        scheduled.scheduledAt
+    ) {
+      dueSoundRef.current =
+        scheduled.scheduledAt;
+      playNotificationSound();
+    }
+  }, [scheduled?.scheduledAt]);
 
-    document.addEventListener(
-      "pointerdown",
-      handlePointerDown
+  useEffect(() => {
+    const refresh = () =>
+      setRefreshTick(
+        (current) => current + 1
+      );
+
+    const interval = window.setInterval(
+      refresh,
+      30000
     );
 
-    document.addEventListener(
-      "keydown",
-      handleKeyDown
+    window.addEventListener("focus", refresh);
+    window.addEventListener(
+      "talentvue:notifications",
+      refresh
     );
 
     return () => {
-      document.removeEventListener(
-        "pointerdown",
-        handlePointerDown
+      window.clearInterval(interval);
+      window.removeEventListener(
+        "focus",
+        refresh
       );
-
-      document.removeEventListener(
-        "keydown",
-        handleKeyDown
+      window.removeEventListener(
+        "talentvue:notifications",
+        refresh
       );
     };
-  }, [menuOpen]);
+  }, []);
 
-  const handleTriggerKeyDown = (event) => {
-    if (
-      event.key === "ArrowDown" ||
-      event.key === "ArrowUp"
-    ) {
-      event.preventDefault();
-      setMenuOpen(true);
+  useEffect(() => {
+    if (!userId) {
+      setReadIds([]);
+      return;
+    }
 
-      requestAnimationFrame(() => {
-        const firstItem =
-          menuContainerRef.current?.querySelector(
-            '[role="menuitem"]'
-          );
+    try {
+      const keys = getStorageKeys(userId);
 
-        firstItem?.focus();
-      });
+      const saved = JSON.parse(
+        localStorage.getItem(
+          keys.notificationsRead
+        ) || "[]"
+      );
+
+      setReadIds(
+        Array.isArray(saved) ? saved : []
+      );
+    } catch {
+      setReadIds([]);
+    }
+  }, [userId]);
+
+  const markAllRead = () => {
+    if (!userId) {
+      return;
+    }
+
+    const ids = notifications.map(
+      (item) => item.id
+    );
+
+    setReadIds(ids);
+
+    try {
+      const keys = getStorageKeys(userId);
+
+      localStorage.setItem(
+        keys.notificationsRead,
+        JSON.stringify(ids)
+      );
+    } catch {
+      return;
     }
   };
 
-  const handleLogoutClick = () => {
-    setMenuOpen(false);
-    handleLogout?.();
+  const toggleNotifications = () => {
+    if (!notificationsOpen) {
+      markAllRead();
+    }
+
+    setNotificationsOpen(
+      (open) => !open
+    );
+  };
+
+  const openNotification = (item) => {
+    if (item.action === "start-scheduled") {
+      try {
+        const keys = getStorageKeys(userId);
+
+        localStorage.setItem(
+          keys.pendingInterview,
+          JSON.stringify({
+            ...item.setup,
+            status: "ready",
+            sessionId: Date.now(),
+          })
+        );
+
+        clearScheduledInterview(userId);
+      } catch {
+        return;
+      }
+    }
+
+    setActivePage?.(item.page);
+    setNotificationsOpen(false);
   };
 
   return (
-    <header className="glass-nav sticky top-0 z-30 flex h-[73px] items-center justify-between px-4 sm:px-6 lg:px-8">
-      
-      {/* Left */}
-      <div className="flex items-center gap-3">
-        {/* Mobile Menu */}
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--tv-border)] bg-[var(--tv-surface)] px-4 sm:px-6 lg:px-8">
+      <div className="flex min-w-0 items-center gap-3">
         <button
+          type="button"
+          aria-label="Open navigation"
           onClick={() =>
             setSidebarOpen(true)
           }
-          className="glass-card flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-xl lg:hidden"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--tv-border)] text-slate-600 lg:hidden"
         >
-          <span className="h-0.5 w-5 bg-slate-700"></span>
-          <span className="h-0.5 w-5 bg-slate-700"></span>
-          <span className="h-0.5 w-5 bg-slate-700"></span>
+          <Menu size={18} />
         </button>
 
-        <div>
-          <p className="text-xs text-slate-400">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-600">
+          {firstLetter}
+        </span>
+
+        <div className="min-w-0">
+          <p className="text-[10px] uppercase tracking-[0.14em] text-slate-500">
             Welcome back
           </p>
 
-          <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+          <h2 className="max-w-[180px] truncate text-sm font-bold text-slate-900 sm:max-w-none">
             {user?.name || "User"}
           </h2>
         </div>
       </div>
 
-      {/* Right */}
-      <div className="flex items-center gap-3">
-        
-        {/* Notification */}
-        <button className="glass-card relative flex h-10 w-10 items-center justify-center rounded-xl text-lg transition hover:text-indigo-600">
-          ♢
-
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500"></span>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-label={
+            resolvedTheme === "dark"
+              ? "Switch to light mode"
+              : "Switch to dark mode"
+          }
+          title={
+            resolvedTheme === "dark"
+              ? "Switch to light mode"
+              : "Switch to dark mode"
+          }
+          onClick={() =>
+            setThemeMode(
+              resolvedTheme === "dark"
+                ? "light"
+                : "dark"
+            )
+          }
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--tv-border)] text-slate-600 transition hover:text-indigo-600"
+        >
+          {resolvedTheme === "dark" ? (
+            <Moon size={17} />
+          ) : (
+            <Sun size={17} />
+          )}
         </button>
 
-        {/* User + Profile dropdown */}
+        <button
+          type="button"
+          aria-label="Settings"
+          title="Settings"
+          onClick={() =>
+            setActivePage("Settings")
+          }
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--tv-border)] text-slate-600 transition hover:text-indigo-600"
+        >
+          <SettingsIcon size={17} />
+        </button>
+
+        {/* Notification */}
         <div
-          ref={menuContainerRef}
           className="relative"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              setNotificationsOpen(false);
+            }
+          }}
+          onBlur={(event) => {
+            if (
+              !event.currentTarget.contains(
+                event.relatedTarget
+              )
+            ) {
+              setNotificationsOpen(false);
+            }
+          }}
         >
           <button
-            ref={triggerRef}
             type="button"
-            onClick={() =>
-              setMenuOpen((open) => !open)
-            }
-            onKeyDown={handleTriggerKeyDown}
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-            aria-controls="profile-menu"
-            aria-label="Open profile menu"
-            className={`glass-card hidden items-center gap-3 rounded-xl px-3 py-2 transition hover:border-indigo-200 hover:bg-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f4fc] sm:flex ${
-              menuOpen ? "ring-2 ring-indigo-200" : ""
-            }`}
+            aria-haspopup="dialog"
+            aria-expanded={notificationsOpen}
+            aria-label={`Notifications, ${unreadCount} unread`}
+            onClick={toggleNotifications}
+            className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--tv-border)] text-slate-600 transition hover:text-indigo-600"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-600">
-              {firstLetter}
-            </div>
+            <Bell size={17} />
 
-            <div className="hidden md:block">
-              <p className="max-w-[130px] truncate text-xs font-semibold text-slate-700">
-                {user?.name}
-              </p>
-            </div>
-
-            <ChevronDown
-              className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
-                menuOpen ? "rotate-180" : ""
-              }`}
-              aria-hidden="true"
-            />
+            {unreadCount > 0 && (
+              <span
+                aria-live="polite"
+                className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white"
+              >
+                {unreadCount > 9
+                  ? "9+"
+                  : unreadCount}
+              </span>
+            )}
           </button>
 
-          {menuOpen && (
+          {notificationsOpen && (
             <div
-              id="profile-menu"
-              role="menu"
-              aria-label="Profile menu"
-              className="glass-card absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl p-2 shadow-xl"
+              role="dialog"
+              aria-label="Notifications"
+              onMouseDown={(event) =>
+                event.preventDefault()
+              }
+              className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-[var(--tv-border)] bg-[var(--tv-surface)] shadow-lg"
             >
-              <div className="flex items-center gap-3 rounded-xl px-3 py-2.5">
-                <div className="flex h-10 min-w-10 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-600">
-                  {firstLetter}
-                </div>
+              <div className="border-b border-[var(--tv-border)] px-4 py-3">
+                <p className="text-sm font-bold text-slate-900">
+                  Notifications
+                </p>
 
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-900">
-                    {user?.name || "User"}
-                  </p>
-
-                  {user?.email && (
-                    <p className="truncate text-xs text-slate-500">
-                      {user.email}
-                    </p>
-                  )}
-                </div>
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  Based on your saved progress
+                </p>
               </div>
 
-              <div className="my-1 h-px bg-slate-200/80"></div>
+              <div className="max-h-96 overflow-y-auto">
+                {notifications.map(
+                  (item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() =>
+                        openNotification(item)
+                      }
+                      className="flex w-full gap-3 border-b border-slate-100 px-4 py-3 text-left transition hover:bg-indigo-50"
+                    >
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${NOTIFICATION_TONES[item.tone]}`}
+                      >
+                        {item.symbol}
+                      </span>
 
-              <button
-                type="button"
-                role="menuitem"
-                onClick={handleLogoutClick}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-600 transition hover:bg-rose-50 hover:text-rose-700 focus:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60"
-              >
-                <LogOut
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2">
+                          <span className="truncate text-xs font-semibold text-slate-800">
+                            {item.title}
+                          </span>
 
-                Logout
-              </button>
+                          {!readIds.includes(
+                            item.id
+                          ) && (
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500"></span>
+                          )}
+                        </span>
+
+                        <span className="mt-1 block text-[11px] leading-5 text-slate-500">
+                          {item.body}
+                        </span>
+
+                        <span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-indigo-600">
+                          Open {item.page} →
+                        </span>
+                      </span>
+                    </button>
+                  )
+                )}
+              </div>
             </div>
           )}
         </div>
+
       </div>
     </header>
   );
