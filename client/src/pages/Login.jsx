@@ -25,14 +25,10 @@ function Login() {
   const [rememberMe, setRememberMe] = useState(Boolean(rememberedEmail));
 
   const [error, setError] = useState("");
-  const [infoMessage, setInfoMessage] = useState("");
-  const [devOtp, setDevOtp] = useState("");
-  const [showForgot, setShowForgot] = useState(false);
-  const [forgotLoading, setForgotLoading] = useState(false);
 
   const [loading, setLoading] = useState(false);
 
-  const successMessage = location.state?.message || infoMessage;
+  const successMessage = location.state?.message || "";
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -209,68 +205,6 @@ function Login() {
             </div>
           )}
 
-          {showForgot && (
-            <div className="mt-5 rounded-xl border border-[var(--tv-border)] bg-[var(--tv-surface-soft)] p-4">
-              <p className="text-sm font-semibold text-slate-800">Reset your password</p>
-              <p className="mt-1 text-xs leading-5 text-slate-600">
-                Enter your account email. If email is configured, we’ll send a 4-digit OTP; otherwise the OTP may be shown here (dev).
-              </p>
-              <button
-                type="button"
-                disabled={forgotLoading}
-                onClick={async () => {
-                  setError("");
-                  setInfoMessage("");
-                  setDevOtp("");
-                  const email = formData.email.trim().toLowerCase();
-                  if (!email || !email.includes("@")) {
-                    setError("Enter your email address above first.");
-                    return;
-                  }
-                  try {
-                    setForgotLoading(true);
-                    const { ok, data } = await apiFetch("/api/auth/forgot-password", {
-                      method: "POST",
-                      auth: false,
-                      body: { email },
-                    });
-                    if (!ok) {
-                      setError(data?.message || "Could not process request.");
-                      return;
-                    }
-                    setInfoMessage(data?.message || "Check the steps below.");
-                    if (data?.devOtp) {
-                      setDevOtp(data.devOtp);
-                    }
-                  } catch {
-                    setError("Unable to connect to server.");
-                  } finally {
-                    setForgotLoading(false);
-                  }
-                }}
-                className="mt-3 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-70"
-              >
-                {forgotLoading ? "Sending..." : "Send OTP"}
-              </button>
-              {devOtp && (
-                <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                  <p className="font-semibold">Dev OTP (copy):</p>
-                  <p className="mt-1 font-mono text-lg tracking-widest text-indigo-700">{devOtp}</p>
-                </div>
-              )}
-              <p className="mt-3 text-xs text-slate-600">
-                Have an OTP?{" "}
-                <Link
-                  to="/reset-password"
-                  state={{ email: formData.email.trim().toLowerCase() }}
-                  className="font-semibold text-indigo-700 underline"
-                >
-                  Go to reset page
-                </Link>
-              </p>
-            </div>
-          )}
-
           <form
             onSubmit={handleSubmit}
             className="mt-6 space-y-4"
@@ -311,19 +245,12 @@ function Login() {
                   Password
                 </label>
 
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setError("");
-                    setInfoMessage("");
-                    setDevOtp("");
-                    setShowForgot((v) => !v);
-                  }}
-                  className="cursor-pointer text-xs font-semibold text-indigo-700 hover:text-indigo-800"
+                <Link
+                  to="/forgot-password"
+                  className="text-xs font-semibold text-indigo-700 hover:text-indigo-800"
                 >
                   Forgot password?
-                </button>
+                </Link>
               </div>
 
               <div className="relative">
