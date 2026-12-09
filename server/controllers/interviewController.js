@@ -11,9 +11,6 @@ const {
 const {
   extractResumeText,
 } = require("../utils/resumeText");
-const {
-  createNotification,
-} = require("../services/notificationService");
 
 const isInvalidId = (value) =>
   !mongoose.isValidObjectId(value);
@@ -138,23 +135,6 @@ const createInterview = async (
         ...query,
         ...sessionFields,
       });
-
-    await createNotification({
-      userId: req.user.id,
-      type: "interview_completed",
-      title: "Interview completed",
-      message: `Your ${
-        payload.setup?.targetRole ||
-        "mock"
-      } interview was completed successfully.`,
-      link: "/dashboard/interviews",
-      metadata: {
-        sessionId: payload.sessionId,
-        targetRole:
-          payload.setup?.targetRole || "",
-      },
-      dedupeKey: `interview:${payload.sessionId}`,
-    });
 
     res.status(201).json({
       message:

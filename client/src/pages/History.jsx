@@ -407,7 +407,7 @@ function History({
       )}
 
       {/* FILTER */}
-      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <section className="mt-6 border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5">
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 
@@ -424,7 +424,7 @@ function History({
                 )
               }
               placeholder="Search by job role..."
-              className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
             />
 
           </div>
@@ -465,18 +465,18 @@ function History({
       {/* HISTORY */}
       {filteredHistory.length ===
       0 ? (
-        <section className="mt-6 flex min-h-[330px] items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-white p-6 text-center">
+        <section className="mt-6 flex min-h-[260px] items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-white p-5 text-center">
 
           <div>
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 font-bold text-indigo-600">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 font-bold text-indigo-600">
               I
             </div>
 
-            <h2 className="mt-5 font-bold text-slate-800">
+            <h2 className="mt-4 font-bold text-slate-800">
               No interviews found
             </h2>
 
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-slate-500">
               Complete an interview
               to build your practice
               history.
@@ -488,7 +488,7 @@ function History({
                   "Start Interview"
                 )
               }
-              className="mt-6 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white"
+              className="mt-4 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white"
             >
               Start Interview
             </button>
@@ -513,7 +513,7 @@ function History({
                   key={
                     interview.sessionId
                   }
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+                  className="border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5"
                 >
 
                   <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -525,11 +525,11 @@ function History({
                           index}
                       </div>
 
-                      <div>
+                      <div className="min-w-0">
 
                         <div className="flex flex-wrap items-center gap-2">
 
-                          <h2 className="font-bold text-slate-900">
+                          <h2 className="break-words font-bold text-slate-900">
                             {interview
                               .setup
                               ?.targetRole ||
@@ -546,7 +546,7 @@ function History({
 
                         </div>
 
-                        <p className="mt-2 text-xs text-slate-400">
+                        <p className="mt-2 text-xs text-slate-500">
                           {
                             interview
                               .setup
@@ -582,9 +582,9 @@ function History({
 
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
 
-                      <div className="rounded-xl bg-slate-50 px-5 py-3 text-center">
+                      <div className="rounded-xl bg-slate-50 px-4 py-3 text-center">
 
-                        <p className="text-[10px] uppercase tracking-wider text-slate-400">
+                        <p className="text-[10px] uppercase tracking-wider text-slate-500">
                           Score
                         </p>
 

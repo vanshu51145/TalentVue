@@ -578,7 +578,7 @@ function ProjectUpload({ user, setActivePage }) {
       </section>
 
       {/* SUMMARY */}
-      <section className="mt-8 grid gap-4 sm:grid-cols-3">
+      <section className="mt-6 grid gap-4 sm:grid-cols-3">
         <SummaryCard
           title="Projects Added"
           value={projects.length}
@@ -604,27 +604,27 @@ function ProjectUpload({ user, setActivePage }) {
 
       {/* SUCCESS */}
       {success && (
-        <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700">
           {success}
         </div>
       )}
 
       {/* ERROR */}
       {error && (
-        <div className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-600">
+        <div className="mt-6 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm leading-6 text-red-600">
           {error}
         </div>
       )}
 
       {/* FORM AND INFO */}
-      <section className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_0.6fr]">
+      <section className="mt-6 grid gap-5 xl:grid-cols-[1.4fr_0.6fr]">
 
         {/* FORM */}
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+          className="border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5"
         >
-          <div className="flex flex-col gap-2 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-lg font-bold text-slate-900">
                 {editingId
@@ -632,7 +632,7 @@ function ProjectUpload({ user, setActivePage }) {
                   : "Add New Project"}
               </h2>
 
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-500">
                 Add details that you should be
                 prepared to defend in an interview.
               </p>
@@ -649,7 +649,7 @@ function ProjectUpload({ user, setActivePage }) {
             )}
           </div>
 
-          <div className="mt-6 grid gap-5 md:grid-cols-2">
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
 
             {/* TITLE */}
             <Field>
@@ -744,7 +744,7 @@ function ProjectUpload({ user, setActivePage }) {
               className={textareaStyle}
             />
 
-            <div className="mt-1 text-right text-xs text-slate-400">
+            <div className="mt-1 text-right text-xs text-slate-500">
               {formData.description.length} characters
             </div>
           </div>
@@ -846,16 +846,16 @@ function ProjectUpload({ user, setActivePage }) {
               Project Evidence Screenshots
             </Label>
 
-            <label className="mt-2 flex min-h-[150px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40">
+            <label className="mt-2 flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-6 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-xs font-bold text-indigo-600">
                 IMG
               </div>
 
-              <p className="mt-4 text-sm font-semibold text-slate-700">
+              <p className="mt-3 text-sm font-semibold text-slate-700">
                 Upload project screenshots
               </p>
 
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-500">
                 JPG, PNG or WEBP • Up to 3 images •
                 Maximum 2 MB each
               </p>
@@ -906,12 +906,12 @@ function ProjectUpload({ user, setActivePage }) {
           </div>
 
           {/* SUBMIT */}
-          <div className="mt-7 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
+          <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
             {editingId && (
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Cancel
               </button>
@@ -919,7 +919,7 @@ function ProjectUpload({ user, setActivePage }) {
 
             <button
               type="submit"
-              className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+              className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
             >
               {editingId
                 ? "Update Project"
@@ -929,33 +929,33 @@ function ProjectUpload({ user, setActivePage }) {
         </form>
 
         {/* RIGHT SIDE */}
-        <div className="space-y-6">
+        <div className="space-y-4">
 
           {/* READINESS */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5">
             <h2 className="font-bold text-slate-900">
               Evidence Readiness
             </h2>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               Overall project preparation
             </p>
 
-            <div className="mt-7 flex justify-center">
-              <div className="flex h-32 w-32 items-center justify-center rounded-full bg-indigo-50">
-                <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-white shadow-sm">
+            <div className="mt-5 flex justify-center">
+              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-indigo-50">
+                <div className="flex h-20 w-20 flex-col items-center justify-center rounded-full bg-white shadow-sm">
                   <p className="text-2xl font-bold text-indigo-600">
                     {projectReadiness}%
                   </p>
 
-                  <p className="text-[10px] text-slate-400">
+                  <p className="text-[10px] text-slate-500">
                     Ready
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-7 space-y-3">
+            <div className="mt-5 space-y-3">
               <EvidenceItem
                 completed={projects.length > 0}
                 text="Project details added"
@@ -986,16 +986,16 @@ function ProjectUpload({ user, setActivePage }) {
           </div>
 
           {/* INTERVIEW TIP */}
-          <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5 sm:p-6">
+          <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-4 sm:p-5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-xs font-bold text-white">
               AI
             </div>
 
-            <h3 className="mt-4 font-bold text-indigo-950">
+            <h3 className="mt-3 font-bold text-indigo-950">
               What will TalentVue ask?
             </h3>
 
-            <p className="mt-3 text-sm leading-6 text-indigo-900/70">
+            <p className="mt-2 text-sm leading-6 text-indigo-900/70">
               Your interview can include questions
               about technology choices, architecture,
               challenges, personal contribution,
@@ -1004,7 +1004,7 @@ function ProjectUpload({ user, setActivePage }) {
           </div>
 
           {/* EXAMPLE */}
-          <div className="glass-dark rounded-2xl p-5 sm:p-6">
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
               Example
             </p>
@@ -1013,7 +1013,7 @@ function ProjectUpload({ user, setActivePage }) {
               Project Defence Question
             </h3>
 
-            <p className="mt-4 text-sm leading-6 text-slate-400">
+            <p className="mt-4 text-sm leading-6 text-slate-500">
               “You mentioned using Local Storage.
               Why was it suitable for your project,
               and what would you replace it with if
@@ -1024,7 +1024,7 @@ function ProjectUpload({ user, setActivePage }) {
       </section>
 
       {/* SAVED PROJECTS */}
-      <section className="mt-8">
+      <section className="mt-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
@@ -1069,8 +1069,8 @@ function ProjectUpload({ user, setActivePage }) {
 
       {/* NEXT STEP */}
       {projects.length > 0 && (
-        <section className="glass-dark mt-8 rounded-2xl p-6 sm:p-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <section className="mt-6 rounded-xl border border-indigo-100 bg-indigo-50 p-4 sm:p-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
                 Next Step
@@ -1080,7 +1080,7 @@ function ProjectUpload({ user, setActivePage }) {
                 Your project evidence is ready.
               </h2>
 
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-indigo-800/70">
                 Configure your target role and
                 interview type to begin project-based
                 interview preparation.
@@ -1091,7 +1091,7 @@ function ProjectUpload({ user, setActivePage }) {
               onClick={() =>
                 setActivePage("Start Interview")
               }
-              className="w-full rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-indigo-500 lg:w-auto"
+              className="w-full rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 lg:w-auto"
             >
               Continue to Interview →
             </button>
@@ -1105,10 +1105,10 @@ function ProjectUpload({ user, setActivePage }) {
 
 
 const inputStyle =
-  "mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
+  "mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
 
 const textareaStyle =
-  "mt-2 w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
+  "mt-2 w-full resize-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10";
 
 
 
@@ -1136,7 +1136,7 @@ function Label({
 
 function Helper({ children }) {
   return (
-    <p className="mt-1.5 text-xs leading-5 text-slate-400">
+    <p className="mt-1.5 text-xs leading-5 text-slate-500">
       {children}
     </p>
   );
@@ -1150,7 +1150,7 @@ function SummaryCard({
   symbol,
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-slate-500">
@@ -1182,7 +1182,7 @@ function EvidenceItem({
         className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${
           completed
             ? "bg-emerald-100 text-emerald-600"
-            : "bg-slate-200 text-slate-400"
+            : "bg-slate-200 text-slate-500"
         }`}
       >
         {completed ? "✓" : "○"}
@@ -1199,17 +1199,17 @@ function EvidenceItem({
 
 function EmptyProjects() {
   return (
-    <div className="mt-6 flex min-h-[230px] items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-white p-6 text-center">
+    <div className="mt-6 flex min-h-[200px] items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-white p-5 text-center">
       <div>
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 font-bold text-indigo-600">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 font-bold text-indigo-600">
           P
         </div>
 
-        <h3 className="mt-4 font-bold text-slate-800">
+        <h3 className="mt-3 font-bold text-slate-800">
           No project evidence added
         </h3>
 
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-400">
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
           Fill the project form above to create
           your first project-defence profile.
         </p>
@@ -1229,7 +1229,7 @@ function ProjectCard({
     project.evidenceFiles?.length || 0;
 
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6">
+    <article className="border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5 transition hover:border-indigo-200">
 
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
@@ -1243,7 +1243,7 @@ function ProjectCard({
               {project.title}
             </h3>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               {project.projectType} Project •{" "}
               {project.role}
             </p>
@@ -1256,12 +1256,12 @@ function ProjectCard({
       </div>
 
       {/* Description */}
-      <p className="mt-5 line-clamp-3 text-sm leading-6 text-slate-500">
+      <p className="mt-4 line-clamp-3 text-sm leading-6 text-slate-500">
         {project.description}
       </p>
 
       {/* Technology */}
-      <div className="mt-5 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {project.technologies?.map(
           (technology) => (
             <span
@@ -1275,8 +1275,8 @@ function ProjectCard({
       </div>
 
       {/* Contribution */}
-      <div className="mt-5 rounded-xl bg-slate-50 p-4">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+      <div className="mt-4 rounded-xl bg-slate-50 p-4">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
           Your Contribution
         </p>
 
@@ -1286,7 +1286,7 @@ function ProjectCard({
       </div>
 
       {/* Evidence */}
-      <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+      <div className="mt-4 grid grid-cols-3 gap-2 text-center">
         <EvidenceStatus
           title="GitHub"
           available={Boolean(
@@ -1313,7 +1313,7 @@ function ProjectCard({
       {/* Links */}
       {(project.githubUrl ||
         project.liveUrl) && (
-        <div className="mt-5 flex flex-wrap gap-3">
+        <div className="mt-4 flex flex-wrap gap-3">
           {project.githubUrl && (
             <a
               href={project.githubUrl}
@@ -1339,7 +1339,7 @@ function ProjectCard({
       )}
 
       {/* Actions */}
-      <div className="mt-6 flex gap-3 border-t border-slate-100 pt-5">
+      <div className="mt-4 flex gap-3 border-t border-slate-100 pt-4">
         <button
           onClick={() => handleEdit(project)}
           className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
@@ -1369,7 +1369,7 @@ function EvidenceStatus({
 }) {
   return (
     <div className="rounded-xl bg-slate-50 px-2 py-3">
-      <p className="text-[10px] text-slate-400">
+      <p className="text-[10px] text-slate-500">
         {title}
       </p>
 
@@ -1377,7 +1377,7 @@ function EvidenceStatus({
         className={`mt-1 text-xs font-bold ${
           available
             ? "text-emerald-600"
-            : "text-slate-400"
+            : "text-slate-500"
         }`}
       >
         {available

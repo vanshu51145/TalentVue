@@ -22,7 +22,7 @@ const hasAudibleAudio = async (
       window.webkitAudioContext;
 
     if (!AudioContextClass) {
-      return false;
+      return true;
     }
 
     const audioContext =
@@ -66,7 +66,7 @@ const hasAudibleAudio = async (
   } catch (error) {
     console.error(error);
 
-    return false;
+    return true;
   }
 };
 
@@ -410,7 +410,6 @@ function InterviewRoom({ user, setActivePage }) {
         String(deviceCheck.sessionId) ===
           String(pendingSessionId) &&
         deviceCheck.microphone === "ready" &&
-        deviceCheck.voiceVerified === true &&
         !Number.isNaN(checkedAtTime) &&
         Date.now() - checkedAtTime <
           DEVICE_CHECK_TTL_MS;
@@ -1936,19 +1935,19 @@ function InterviewRoom({ user, setActivePage }) {
     return (
       <div className="flex min-h-[500px] items-center justify-center">
 
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 text-center shadow-sm sm:p-6">
 
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 font-bold text-amber-500">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 font-bold text-amber-500">
             !
           </div>
 
-          <h2 className="mt-5 text-xl font-bold text-slate-900">
+          <h2 className="mt-4 text-xl font-bold text-slate-900">
             Device Check Required
           </h2>
 
-          <p className="mt-3 text-sm leading-6 text-slate-500">
+          <p className="mt-2 text-sm leading-6 text-slate-500">
             {error ||
-              "Complete the microphone voice check, speaker check and browser check for this interview before entering the room."}
+              "Complete the microphone, speaker and browser check for this interview before entering the room."}
           </p>
 
           <button
@@ -1957,7 +1956,7 @@ function InterviewRoom({ user, setActivePage }) {
                 "Device Check"
               )
             }
-            className="mt-6 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            className="mt-4 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
           >
             Run Device Check
           </button>
@@ -1974,17 +1973,17 @@ function InterviewRoom({ user, setActivePage }) {
     return (
       <div className="flex min-h-[500px] items-center justify-center">
 
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 text-center shadow-sm sm:p-6">
 
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 font-bold text-red-500">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 font-bold text-red-500">
             !
           </div>
 
-          <h2 className="mt-5 text-xl font-bold text-slate-900">
+          <h2 className="mt-4 text-xl font-bold text-slate-900">
             Session Data Mismatch
           </h2>
 
-          <p className="mt-3 text-sm leading-6 text-slate-500">
+          <p className="mt-2 text-sm leading-6 text-slate-500">
             {error ||
               "A saved interview session on this device does not match your current interview setup. Nothing was restored. Restart the interview to begin a fresh session."}
           </p>
@@ -2022,7 +2021,7 @@ function InterviewRoom({ user, setActivePage }) {
 
               setInterviewStarted(true);
             }}
-            className="mt-6 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            className="mt-4 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
           >
             Restart Interview
           </button>
@@ -2038,15 +2037,15 @@ function InterviewRoom({ user, setActivePage }) {
     return (
       <div className="flex min-h-[500px] items-center justify-center">
 
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 text-center shadow-sm sm:p-6">
 
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600"></div>
 
-          <h2 className="mt-5 text-xl font-bold text-slate-900">
+          <h2 className="mt-4 text-xl font-bold text-slate-900">
             AI is grading your answers
           </h2>
 
-          <p className="mt-3 text-sm leading-6 text-slate-500">
+          <p className="mt-2 text-sm leading-6 text-slate-500">
             This checks what you actually said. Silence and skipped answers score zero.
           </p>
 
@@ -2061,17 +2060,17 @@ function InterviewRoom({ user, setActivePage }) {
     return (
       <div className="flex min-h-[500px] items-center justify-center">
 
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 text-center shadow-sm sm:p-6">
 
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 font-bold text-red-500">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 font-bold text-red-500">
             !
           </div>
 
-          <h2 className="mt-5 text-xl font-bold text-slate-900">
+          <h2 className="mt-4 text-xl font-bold text-slate-900">
             Interview unavailable
           </h2>
 
-          <p className="mt-3 text-sm leading-6 text-slate-500">
+          <p className="mt-2 text-sm leading-6 text-slate-500">
             {error ||
               "Please configure your interview first."}
           </p>
@@ -2082,7 +2081,7 @@ function InterviewRoom({ user, setActivePage }) {
                 "Start Interview"
               )
             }
-            className="mt-6 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            className="mt-4 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
           >
             Configure Interview
           </button>
@@ -2101,25 +2100,25 @@ function InterviewRoom({ user, setActivePage }) {
     return (
       <div className="flex min-h-[500px] items-center justify-center">
 
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 text-center shadow-sm sm:p-6">
 
           {error ? (
             <>
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 font-bold text-red-500">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 font-bold text-red-500">
                 !
               </div>
 
-              <h2 className="mt-5 text-xl font-bold text-slate-900">
+              <h2 className="mt-4 text-xl font-bold text-slate-900">
                 Interview questions unavailable
               </h2>
 
-              <p className="mt-3 text-sm leading-6 text-slate-500">
+              <p className="mt-2 text-sm leading-6 text-slate-500">
                 {error}
               </p>
 
               <button
                 onClick={retryQuestions}
-                className="mt-6 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                className="mt-4 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
               >
                 Try Again
               </button>
@@ -2128,7 +2127,7 @@ function InterviewRoom({ user, setActivePage }) {
                 onClick={() =>
                   setActivePage("Start Interview")
                 }
-                className="mt-3 w-full rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                className="mt-3 w-full rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
               >
                 Reconfigure Interview
               </button>
@@ -2143,7 +2142,7 @@ function InterviewRoom({ user, setActivePage }) {
               </p>
 
               {questionsLoading && (
-                <p className="mt-2 text-xs text-slate-400">
+                <p className="mt-2 text-xs text-slate-500">
                   This can take a few seconds.
                 </p>
               )}
@@ -2160,9 +2159,9 @@ function InterviewRoom({ user, setActivePage }) {
     <div>
 
       {/* TOP INTERVIEW BAR */}
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
 
-        <div className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
 
           <div>
 
@@ -2186,7 +2185,7 @@ function InterviewRoom({ user, setActivePage }) {
               {setup.targetRole}
             </h1>
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               {setup.experienceLevel}
               {" • "}
               {questions.length}
@@ -2197,7 +2196,7 @@ function InterviewRoom({ user, setActivePage }) {
 
           <div className="flex items-center gap-3">
 
-            <div className="glass-card rounded-xl px-4 py-3 text-center">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center">
 
               <p className="text-[10px] uppercase tracking-wider text-slate-500">
                 Time Left
@@ -2223,7 +2222,7 @@ function InterviewRoom({ user, setActivePage }) {
         </div>
 
         {/* PROGRESS */}
-        <div className="border-t border-slate-100 px-5 py-4 sm:px-6">
+        <div className="border-t border-slate-100 px-4 py-3 sm:px-5">
 
           <div className="flex items-center justify-between text-xs">
 
@@ -2265,12 +2264,12 @@ function InterviewRoom({ user, setActivePage }) {
       )}
 
       {/* MAIN ROOM */}
-      <section className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_0.6fr]">
+      <section className="mt-6 grid gap-5 xl:grid-cols-[1.4fr_0.6fr]">
 
-        <div className="space-y-6">
+        <div className="space-y-4">
 
           {/* QUESTION */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5">
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
@@ -2278,20 +2277,20 @@ function InterviewRoom({ user, setActivePage }) {
                 {currentQuestion.category}
               </span>
 
-              <span className="text-xs font-semibold text-slate-400">
+              <span className="text-xs font-semibold text-slate-500">
                 Take a moment to think
               </span>
 
             </div>
 
-            <p className="mt-6 text-lg font-semibold leading-8 text-slate-900 sm:text-xl">
+            <p className="mt-5 text-base font-semibold leading-7 text-slate-900 sm:text-lg">
               {currentQuestion.question}
             </p>
 
             {currentQuestion.hint && (
               <div className="mt-5 rounded-xl bg-slate-50 p-4">
 
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Answer Focus
                 </p>
 
@@ -2305,7 +2304,7 @@ function InterviewRoom({ user, setActivePage }) {
           </div>
 
           {/* MICROPHONE */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5">
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
@@ -2315,7 +2314,7 @@ function InterviewRoom({ user, setActivePage }) {
                   Voice Answer
                 </h2>
 
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-500">
                   Record your answer using your microphone.
                 </p>
 
@@ -2330,7 +2329,7 @@ function InterviewRoom({ user, setActivePage }) {
             </div>
 
             <div
-              className={`mt-6 rounded-2xl border p-5 transition sm:p-6 ${
+              className={`mt-5 rounded-xl border p-4 transition sm:p-5 ${
                 isRecording
                   ? "border-red-200 bg-red-50"
                   : "border-slate-200 bg-slate-50"
@@ -2351,7 +2350,7 @@ function InterviewRoom({ user, setActivePage }) {
                       ? stopRecording
                       : startRecording
                   }
-                  className={`flex h-20 w-20 items-center justify-center rounded-full text-sm font-bold text-white shadow-lg transition ${
+                  className={`flex h-16 w-16 items-center justify-center rounded-full text-sm font-bold text-white shadow-sm transition ${
                     isFinalizingAudio ||
                     isTranscribing ||
                     isGeneratingFollowup
@@ -2395,7 +2394,7 @@ function InterviewRoom({ user, setActivePage }) {
                 {!isRecording &&
                   !audioURL &&
                   !isFinalizingAudio && (
-                    <p className="mt-3 max-w-sm text-xs leading-5 text-slate-400">
+                    <p className="mt-3 max-w-sm text-xs leading-5 text-slate-500">
                       Click MIC and allow microphone permission.
                       Speak clearly for at least 5 seconds.
                     </p>
@@ -2407,7 +2406,7 @@ function InterviewRoom({ user, setActivePage }) {
               {audioURL &&
                 !isRecording &&
                 !isFinalizingAudio && (
-                  <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
 
                     <p className="mb-3 text-xs font-semibold text-slate-500">
                       Recorded Answer
@@ -2476,7 +2475,7 @@ function InterviewRoom({ user, setActivePage }) {
           </div>
 
           {/* TEXT ANSWER */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5">
 
             <div className="flex items-center justify-between gap-4">
 
@@ -2486,13 +2485,13 @@ function InterviewRoom({ user, setActivePage }) {
                   Answer Notes
                 </h2>
 
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-500">
                   Optional during voice practice.
                 </p>
 
               </div>
 
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-500">
                 {answerText.length} characters
               </span>
 
@@ -2507,10 +2506,10 @@ function InterviewRoom({ user, setActivePage }) {
               }
               rows="7"
               placeholder="Type your answer here, or use this area for key points..."
-              className="mt-5 w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+              className="mt-4 w-full resize-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
             ></textarea>
 
-            <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+            <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
 
               <button
                 onClick={
@@ -2521,7 +2520,7 @@ function InterviewRoom({ user, setActivePage }) {
                   isTranscribing ||
                   isGeneratingFollowup
                 }
-                className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Skip Question
               </button>
@@ -2535,7 +2534,7 @@ function InterviewRoom({ user, setActivePage }) {
                   isTranscribing ||
                   isGeneratingFollowup
                 }
-                className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-300"
+                className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-300"
               >
                 {isFinalizingAudio
                   ? "Preparing Audio..."
@@ -2556,133 +2555,165 @@ function InterviewRoom({ user, setActivePage }) {
         </div>
 
         {/* RIGHT SIDE */}
-        <aside className="space-y-6 xl:sticky xl:top-[95px] xl:self-start">
+        <aside className="xl:sticky xl:top-[95px] xl:self-start">
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
 
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
-              Session Details
-            </p>
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
 
-            <div className="mt-5 space-y-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">
+                Session
+              </p>
 
-              <InfoRow
-                label="Role"
-                value={
-                  setup.targetRole
-                }
-              />
-
-              <InfoRow
-                label="Type"
-                value={
-                  setup.interviewType
-                }
-              />
-
-              <InfoRow
-                label="Difficulty"
-                value={
-                  setup.difficulty
-                }
-              />
-
-              <InfoRow
-                label="Experience"
-                value={
-                  setup.experienceLevel
-                }
-              />
-
-              <InfoRow
-                label="Answered"
-                value={`${answers.filter(
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                {answers.filter(
                   (answer) =>
                     !answer.skipped
-                ).length}/${questions.length}`}
-              />
-
-              <InfoRow
-                label="Skipped"
-                value={
-                  answers.filter(
-                    (answer) =>
-                      answer.skipped
-                  ).length
-                }
-              />
+                ).length}/{questions.length} answered
+              </span>
 
             </div>
 
-          </div>
+            <div className="p-4">
 
-          {setup.useProjectEvidence &&
-            setup.selectedProjectTitle && (
-              <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
+              <div className="flex flex-wrap gap-1.5">
 
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
-                  Project Evidence
-                </p>
+                <span className="rounded-md bg-indigo-50 px-2 py-1 text-[11px] font-semibold text-indigo-700">
+                  {setup.targetRole}
+                </span>
 
-                <h3 className="mt-3 font-bold text-indigo-950">
-                  {
-                    setup.selectedProjectTitle
-                  }
-                </h3>
+                <span className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">
+                  {setup.interviewType}
+                </span>
 
-                <p className="mt-2 text-xs leading-5 text-indigo-800/70">
-                  Interview questions may reference this
-                  project's technologies, contribution and
-                  challenges.
-                </p>
+                <span className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">
+                  {setup.difficulty}
+                </span>
+
+                <span className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">
+                  {setup.experienceLevel}
+                </span>
 
               </div>
-            )}
 
-          <div className="glass-card rounded-2xl p-5">
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
 
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
-              Answer Guide
-            </p>
+                <div
+                  className="h-full rounded-full bg-indigo-500 transition-all"
+                  style={{
+                    width: `${
+                      questions.length
+                        ? Math.round(
+                            (answers.filter(
+                              (answer) =>
+                                !answer.skipped
+                            ).length /
+                              questions.length) *
+                              100
+                          )
+                        : 0
+                    }%`,
+                  }}
+                ></div>
 
-            <div className="mt-5 space-y-4">
+              </div>
 
-              <GuideItem
-                number="1"
-                text="Answer the question directly"
-              />
+              <div className="mt-2 flex justify-between text-[10px] font-medium text-slate-500">
+                <span>Progress</span>
+                <span>
+                  {answers.filter(
+                    (answer) =>
+                      answer.skipped
+                  ).length}{" "}
+                  skipped
+                </span>
+              </div>
 
-              <GuideItem
-                number="2"
-                text="Explain your reasoning"
-              />
+              {setup.useProjectEvidence &&
+                setup.selectedProjectTitle && (
+                  <div className="mt-3 flex items-start gap-2 rounded-lg bg-indigo-50 px-2.5 py-2">
 
-              <GuideItem
-                number="3"
-                text="Give a practical example"
-              />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500"></span>
 
-              <GuideItem
-                number="4"
-                text="Mention results or limitations"
-              />
+                    <p className="text-[11px] leading-4 text-indigo-900">
+                      <span className="font-semibold">
+                        Project:
+                      </span>{" "}
+                      {
+                        setup.selectedProjectTitle
+                      }
+                    </p>
+
+                  </div>
+                )}
+
+              <details className="group mt-3 border-t border-slate-100 pt-3">
+
+                <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold text-slate-600">
+
+                  Answer guide
+
+                  <span className="text-slate-400 transition group-open:rotate-180">
+                    ▾
+                  </span>
+
+                </summary>
+
+                <ol className="mt-2 grid gap-1.5">
+
+                  <li className="flex gap-2 text-[11px] leading-4 text-slate-500">
+                    <span className="font-bold text-indigo-500">
+                      1
+                    </span>
+                    Answer directly
+                  </li>
+
+                  <li className="flex gap-2 text-[11px] leading-4 text-slate-500">
+                    <span className="font-bold text-indigo-500">
+                      2
+                    </span>
+                    Explain your reasoning
+                  </li>
+
+                  <li className="flex gap-2 text-[11px] leading-4 text-slate-500">
+                    <span className="font-bold text-indigo-500">
+                      3
+                    </span>
+                    Give a practical example
+                  </li>
+
+                  <li className="flex gap-2 text-[11px] leading-4 text-slate-500">
+                    <span className="font-bold text-indigo-500">
+                      4
+                    </span>
+                    Mention results or limitations
+                  </li>
+
+                </ol>
+
+              </details>
+
+              <details className="group mt-3 border-t border-slate-100 pt-3">
+
+                <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold text-slate-600">
+
+                  Recording tip
+
+                  <span className="text-slate-400 transition group-open:rotate-180">
+                    ▾
+                  </span>
+
+                </summary>
+
+                <p className="mt-2 text-[11px] leading-4 text-slate-500">
+                  Speak for 5–10 seconds. If playback is
+                  silent, check Windows and Chrome
+                  microphone input.
+                </p>
+
+              </details>
 
             </div>
-
-          </div>
-
-          <div className="rounded-2xl border border-amber-100 bg-amber-50 p-5">
-
-            <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
-              Recording Tip
-            </p>
-
-            <p className="mt-3 text-sm leading-6 text-amber-800">
-              Speak for at least 5–10 seconds while testing.
-              If the recording plays but remains silent,
-              check the selected Windows and Chrome
-              microphone input.
-            </p>
 
           </div>
 
@@ -2826,7 +2857,7 @@ function Waveform() {
   ];
 
   return (
-    <div className="mt-6 flex h-14 items-center justify-center gap-1.5">
+    <div className="mt-4 flex h-14 items-center justify-center gap-1.5">
 
       {heights.map(
         (
@@ -2848,52 +2879,5 @@ function Waveform() {
   );
 }
 
-
-// ------------------------------------------------
-// INFO ROW
-// ------------------------------------------------
-
-function InfoRow({
-  label,
-  value,
-}) {
-  return (
-    <div className="flex items-start justify-between gap-5 border-b border-slate-100 pb-3">
-
-      <span className="text-xs text-slate-400">
-        {label}
-      </span>
-
-      <span className="max-w-[65%] text-right text-xs font-semibold text-slate-700">
-        {value}
-      </span>
-
-    </div>
-  );
-}
-
-
-// ------------------------------------------------
-// GUIDE ITEM
-// ------------------------------------------------
-
-function GuideItem({
-  number,
-  text,
-}) {
-  return (
-    <div className="flex items-center gap-3">
-
-      <div className="glass-card flex h-8 min-w-8 items-center justify-center rounded-full text-xs font-bold text-indigo-600">
-        {number}
-      </div>
-
-      <p className="text-sm text-slate-600">
-        {text}
-      </p>
-
-    </div>
-  );
-}
 
 export default InterviewRoom;

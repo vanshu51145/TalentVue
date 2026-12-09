@@ -9,70 +9,70 @@ function Navbar() {
   };
 
   return (
-    <header className="glass-nav sticky top-0 z-50">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)] shadow-xs">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
 
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-3">
-          <div className="glass-button flex h-10 w-10 items-center justify-center rounded-xl font-bold text-white">
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-700 text-sm font-bold text-white shadow-xs">
             T
           </div>
 
           <div>
-            <h1 className="text-xl font-bold text-slate-900">
+            <h1 className="text-lg font-bold text-slate-900 sm:text-xl">
               TalentVue
-              <span className="text-indigo-600"> AI</span>
+              <span className="text-indigo-700"> AI</span>
             </h1>
 
-            <p className="hidden text-[10px] uppercase tracking-[0.18em] text-slate-400 sm:block">
+            <p className="hidden text-[10px] uppercase tracking-[0.16em] text-slate-500 sm:block">
               Interview Intelligence
             </p>
           </div>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-8 lg:flex">
+        <nav className="hidden items-center gap-6 lg:flex">
           <Link
             to="/"
-            className="text-sm font-medium text-slate-600 hover:text-indigo-600"
+            className="rounded-lg px-2 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-700"
           >
             Home
           </Link>
 
           <a
             href="/#how-it-works"
-            className="text-sm font-medium text-slate-600 hover:text-indigo-600"
+            className="rounded-lg px-2 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-700"
           >
             How It Works
           </a>
 
           <a
             href="/#features"
-            className="text-sm font-medium text-slate-600 hover:text-indigo-600"
+            className="rounded-lg px-2 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-700"
           >
             Features
           </a>
 
           <a
             href="/#difference"
-            className="text-sm font-medium text-slate-600 hover:text-indigo-600"
+            className="rounded-lg px-2 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-indigo-700"
           >
             Why TalentVue
           </a>
         </nav>
 
         {/* Desktop Buttons */}
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <Link
             to="/login"
-            className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+            className="rounded-xl border border-[var(--tv-border,#e2e8f0)] px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700"
           >
             Login
           </Link>
 
           <Link
             to="/register"
-            className="glass-button rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition"
+            className="rounded-xl bg-indigo-700 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-800"
           >
             Get Started
           </Link>
@@ -81,7 +81,7 @@ function Navbar() {
         {/* Mobile Menu Button */}
         <button
           onClick={() => setMenuOpen(!menuOpen)}
-          className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-lg border border-slate-200 lg:hidden"
+          className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-xl border border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)] shadow-xs transition hover:bg-slate-50 lg:hidden"
         >
           <span
             className={`h-0.5 w-5 bg-slate-700 transition ${
@@ -105,13 +105,13 @@ function Navbar() {
 
       {/* Mobile Menu */}
       {menuOpen && (
-        <div className="glass-card border-t px-5 py-5 lg:hidden">
-          <div className="flex flex-col gap-2">
+        <div className="border-t border-[var(--tv-border,#e2e8f0)] bg-[var(--tv-surface,#ffffff)] px-4 py-4 shadow-xs lg:hidden">
+          <div className="flex flex-col gap-1.5">
 
             <Link
               to="/"
               onClick={closeMenu}
-              className="rounded-lg px-3 py-3 font-medium text-slate-700 hover:bg-indigo-50"
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-indigo-50/70 hover:text-indigo-700"
             >
               Home
             </Link>
@@ -119,7 +119,7 @@ function Navbar() {
             <a
               href="/#how-it-works"
               onClick={closeMenu}
-              className="rounded-lg px-3 py-3 font-medium text-slate-700 hover:bg-indigo-50"
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-indigo-50/70 hover:text-indigo-700"
             >
               How It Works
             </a>
@@ -127,7 +127,7 @@ function Navbar() {
             <a
               href="/#features"
               onClick={closeMenu}
-              className="rounded-lg px-3 py-3 font-medium text-slate-700 hover:bg-indigo-50"
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-indigo-50/70 hover:text-indigo-700"
             >
               Features
             </a>
@@ -135,17 +135,17 @@ function Navbar() {
             <a
               href="/#difference"
               onClick={closeMenu}
-              className="rounded-lg px-3 py-3 font-medium text-slate-700 hover:bg-indigo-50"
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-indigo-50/70 hover:text-indigo-700"
             >
               Why TalentVue
             </a>
 
-            <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-4">
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--tv-border,#e2e8f0)] pt-3">
 
               <Link
                 to="/login"
                 onClick={closeMenu}
-                className="rounded-xl border border-slate-300 px-4 py-3 text-center font-semibold text-slate-700"
+                className="rounded-xl border border-[var(--tv-border,#e2e8f0)] px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
               >
                 Login
               </Link>
@@ -153,7 +153,7 @@ function Navbar() {
               <Link
                 to="/register"
                 onClick={closeMenu}
-                className="rounded-xl bg-indigo-600 px-4 py-3 text-center font-semibold text-white"
+                className="rounded-xl bg-indigo-700 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-800"
               >
                 Get Started
               </Link>

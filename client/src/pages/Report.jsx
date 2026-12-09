@@ -167,7 +167,7 @@ function Report({ user, setActivePage }) {
         "Unable to load your interview report."
       );
     }
-  }, [user?.id]);
+  }, [user?.id, completedKey, historyKey]);
 
   const questionResults = useMemo(() => {
     if (!interview?.answers) return [];
@@ -429,12 +429,12 @@ function Report({ user, setActivePage }) {
       </div>
 
       {/* OVERALL SCORE */}
-      <section className="glass-dark mt-6 overflow-hidden rounded-3xl p-6 sm:p-8">
-        <div className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:items-center">
+      <section className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5">
+        <div className="grid gap-5 lg:grid-cols-[0.7fr_1.3fr] lg:items-center">
 
           {/* Main Score */}
           <div className="text-center lg:text-left">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-400">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600">
               Overall Performance
             </p>
 
@@ -444,13 +444,13 @@ function Report({ user, setActivePage }) {
               />
             </div>
 
-            <h2 className="mt-5 text-2xl font-bold text-white">
+            <h2 className="mt-5 text-xl font-bold text-slate-900">
               {getPerformanceLabel(
                 reportScores.overall
               )}
             </h2>
 
-            <p className="mt-2 text-sm leading-6 text-slate-400">
+            <p className="mt-2 text-sm leading-6 text-slate-500">
               {getPerformanceMessage(
                 reportScores.overall
               )}
@@ -458,7 +458,7 @@ function Report({ user, setActivePage }) {
           </div>
 
           {/* Score Cards */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <DarkScore
               label="Technical"
               value={reportScores.technical}
@@ -523,7 +523,7 @@ function Report({ user, setActivePage }) {
       </section>
 
       {/* QUESTION CHART + CATEGORY */}
-      <section className="mt-6 grid gap-6 xl:grid-cols-2">
+      <section className="mt-6 grid gap-5 xl:grid-cols-2">
 
         {/* Question Performance */}
         <ChartCard
@@ -685,9 +685,9 @@ function Report({ user, setActivePage }) {
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="flex min-h-[260px] items-center justify-center rounded-xl bg-slate-50 p-6 text-center">
+            <div className="flex min-h-[220px] items-center justify-center rounded-xl bg-slate-50 p-5 text-center">
               <div>
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 font-bold text-indigo-600">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-indigo-100 font-bold text-indigo-600">
                   ↑
                 </div>
 
@@ -695,7 +695,7 @@ function Report({ user, setActivePage }) {
                   Complete another interview
                 </h3>
 
-                <p className="mt-2 text-sm text-slate-400">
+                <p className="mt-2 text-sm text-slate-500">
                   Your progress trend will appear after
                   multiple interview attempts.
                 </p>
@@ -706,7 +706,7 @@ function Report({ user, setActivePage }) {
       </section>
 
       {/* INSIGHTS */}
-      <section className="mt-6 grid gap-6 lg:grid-cols-3">
+      <section className="mt-6 grid gap-5 lg:grid-cols-3">
 
         <InsightCard
           title="Strengths"
@@ -728,7 +728,7 @@ function Report({ user, setActivePage }) {
       </section>
 
       {/* PERFORMANCE BREAKDOWN */}
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="mt-6 border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
             Score Breakdown
@@ -739,7 +739,7 @@ function Report({ user, setActivePage }) {
           </h2>
         </div>
 
-        <div className="mt-6 grid gap-5 md:grid-cols-2">
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
           <PerformanceBar
             title="Technical Knowledge"
             value={reportScores.technical}
@@ -767,7 +767,7 @@ function Report({ user, setActivePage }) {
       </section>
 
       {/* ANSWER REVIEW */}
-      <section className="mt-8">
+      <section className="mt-6">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
             Detailed Review
@@ -796,24 +796,24 @@ function Report({ user, setActivePage }) {
       </section>
 
       {/* FINAL CTA */}
-      <section className="mt-8 rounded-3xl bg-indigo-600 p-6 text-center sm:p-10">
+      <section className="mt-6 rounded-xl bg-indigo-600 p-5 text-center sm:p-6">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-200">
           Keep Improving
         </p>
 
-        <h2 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
+        <h2 className="mt-3 text-xl font-bold text-white sm:text-2xl">
           One interview is just the beginning.
         </h2>
 
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-indigo-100">
+        <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-indigo-100">
           Focus on your weaker areas and retake the
           interview to compare your performance.
         </p>
 
-        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+        <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
           <button
             onClick={handleRetake}
-            className="rounded-xl bg-white px-6 py-3 font-semibold text-indigo-600"
+            className="rounded-xl bg-white px-5 py-2.5 font-semibold text-indigo-600"
           >
             Practice Again
           </button>
@@ -822,7 +822,7 @@ function Report({ user, setActivePage }) {
             onClick={() =>
               setActivePage("Overview")
             }
-            className="rounded-xl border border-indigo-400 px-6 py-3 font-semibold text-white"
+            className="rounded-xl border border-indigo-300 bg-white/10 px-5 py-2.5 font-semibold text-white"
           >
             Back to Dashboard
           </button>
@@ -886,13 +886,13 @@ function getPerformanceMessage(score) {
 
 function ScoreCircle({ score }) {
   return (
-    <div className="flex h-40 w-40 items-center justify-center rounded-full bg-indigo-500/10 ring-8 ring-indigo-500/20">
+    <div className="flex h-32 w-32 items-center justify-center rounded-full bg-indigo-50 ring-8 ring-indigo-100">
       <div className="text-center">
-        <p className="text-4xl font-bold text-white">
+        <p className="text-4xl font-bold text-indigo-600">
           {score}
         </p>
 
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-500">
           out of 100
         </p>
       </div>
@@ -907,12 +907,12 @@ function DarkScore({
   value,
 }) {
   return (
-    <div className="glass-card rounded-2xl p-4">
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
       <p className="text-xs text-slate-500">
         {label}
       </p>
 
-      <p className="mt-2 text-2xl font-bold text-white">
+      <p className="mt-2 text-2xl font-bold text-slate-900">
         {value}%
       </p>
     </div>
@@ -927,16 +927,16 @@ function ReportStat({
   description,
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5">
       <p className="text-sm font-medium text-slate-500">
         {label}
       </p>
 
-      <p className="mt-3 text-3xl font-bold text-slate-900">
+      <p className="mt-2 text-2xl font-bold text-slate-900">
         {value}
       </p>
 
-      <p className="mt-2 text-xs text-slate-400">
+      <p className="mt-2 text-xs text-slate-500">
         {description}
       </p>
     </div>
@@ -951,18 +951,18 @@ function ChartCard({
   children,
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <div className="border border-slate-200 bg-white shadow-sm rounded-xl p-4 sm:p-5">
       <div>
         <h2 className="font-bold text-slate-900">
           {title}
         </h2>
 
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-500">
           {description}
         </p>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-4">
         {children}
       </div>
     </div>
@@ -1012,7 +1012,7 @@ function InsightCard({
 
   return (
     <div
-      className={`rounded-2xl border p-5 ${style.container}`}
+      className={`rounded-xl border p-4 ${style.container}`}
     >
       <h2
         className={`font-bold ${style.heading}`}
@@ -1020,7 +1020,7 @@ function InsightCard({
         {title}
       </h2>
 
-      <div className="mt-5 space-y-4">
+      <div className="mt-4 space-y-3">
         {items.map(
           (item, index) => (
             <div
@@ -1085,14 +1085,14 @@ function AnswerReview({
     useState(false);
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <article className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
 
       {/* Header */}
       <button
         onClick={() =>
           setOpen(!open)
         }
-        className="flex w-full flex-col gap-4 p-5 text-left sm:flex-row sm:items-center sm:justify-between"
+        className="flex w-full flex-col gap-4 p-4 text-left sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="flex min-w-0 gap-4">
           <div
@@ -1134,7 +1134,7 @@ function AnswerReview({
 
         <div className="flex items-center justify-between gap-5 sm:justify-end">
           <div className="text-right">
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Score
             </p>
 
@@ -1149,7 +1149,7 @@ function AnswerReview({
             </p>
           </div>
 
-          <span className="text-xl text-slate-400">
+          <span className="text-xl text-slate-500">
             {open ? "−" : "+"}
           </span>
         </div>
@@ -1157,7 +1157,7 @@ function AnswerReview({
 
       {/* Details */}
       {open && (
-        <div className="border-t border-slate-100 bg-slate-50 p-5 sm:p-6">
+        <div className="border-t border-slate-100 bg-slate-50 p-4 sm:p-5">
 
           {result.skipped ? (
             <div className="rounded-xl border border-red-100 bg-red-50 p-4">
@@ -1174,7 +1174,7 @@ function AnswerReview({
             <>
               {/* Text */}
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Your Written Answer
                 </p>
 
@@ -1244,7 +1244,7 @@ function ReviewStat({
 }) {
   return (
     <div className="rounded-xl bg-white p-3">
-      <p className="text-[10px] uppercase tracking-wider text-slate-400">
+      <p className="text-[10px] uppercase tracking-wider text-slate-500">
         {label}
       </p>
 
@@ -1293,16 +1293,16 @@ function EmptyReport({
 }) {
   return (
     <div className="flex min-h-[500px] items-center justify-center">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-xl font-bold text-indigo-600">
+      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 text-center shadow-sm sm:p-6">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-lg font-bold text-indigo-600">
           R
         </div>
 
-        <h2 className="mt-5 text-xl font-bold text-slate-900">
+        <h2 className="mt-4 text-xl font-bold text-slate-900">
           Report Not Available
         </h2>
 
-        <p className="mt-3 text-sm leading-6 text-slate-500">
+        <p className="mt-2 text-sm leading-6 text-slate-500">
           {message}
         </p>
 
@@ -1312,7 +1312,7 @@ function EmptyReport({
               "Start Interview"
             )
           }
-          className="mt-6 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white"
+          className="mt-4 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white"
         >
           Start Interview
         </button>

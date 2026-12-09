@@ -20,7 +20,66 @@ export function getStorageKeys(userId) {
     deviceCheck: `talentVueDeviceCheck_${userId}`,
     completedInterview: `talentVueCompletedInterview_${userId}`,
     history: `talentVueInterviewHistory_${userId}`,
+    notificationsRead: `talentVueNotificationsRead_${userId}`,
+    scheduledInterview: `talentVueScheduledInterview_${userId}`,
   };
+}
+
+export function getScheduledInterview(userId) {
+  if (!userId) return null;
+
+  const keys = getStorageKeys(userId);
+
+  return safeParse(
+    localStorage.getItem(keys.scheduledInterview),
+    null
+  );
+}
+
+export function saveScheduledInterview(
+  userId,
+  scheduled
+) {
+  if (!userId) return;
+
+  const keys = getStorageKeys(userId);
+
+  localStorage.setItem(
+    keys.scheduledInterview,
+    JSON.stringify(scheduled)
+  );
+}
+
+export function clearScheduledInterview(userId) {
+  if (!userId) return;
+
+  const keys = getStorageKeys(userId);
+
+  localStorage.removeItem(
+    keys.scheduledInterview
+  );
+}
+
+export function getInterviewSetup(userId) {
+  if (!userId) return null;
+
+  const keys = getStorageKeys(userId);
+
+  return safeParse(
+    localStorage.getItem(keys.setup),
+    null
+  );
+}
+
+export function getInterviewSnapshot(userId) {
+  if (!userId) return null;
+
+  const keys = getStorageKeys(userId);
+
+  return safeParse(
+    localStorage.getItem(keys.activeInterview),
+    null
+  );
 }
 
 // ------------------------
